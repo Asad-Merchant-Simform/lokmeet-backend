@@ -11,3 +11,37 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id String @id @default(uuid())
+  firstName String
+  lastName String
+  email String @unique
+  phone String
+  password String
+  avatarUrl String @default("https://res.cloudinary.com/djqkvhkf4/image/upload/v1779092744/user_sxo9da.png")
+  role Role @default(USER)
+  isOwner Boolean @default(false)
+  isVerified Boolean @default(false)
+  otp Int?
+  otpCreatedAt DateTime?
+  preferences CategoryTag[]
+  reputation Float @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+model CategoryTag {
+  id String @id @default(uuid())
+  name String
+  icon String?
+  color String?
+  users User[]
+}
+

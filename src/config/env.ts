@@ -8,7 +8,7 @@ const envSchema = z.object({
         'production',
         'test'
     ]),
-    DATABSE_URL: z.url(),
+    DATABASE_URL: z.url(),
     JWT_SECRET: z.string(),
     CLOUDINARY_CLOUD_NAME: z.string(),
     CLOUDINARY_API_KEY: z.string(),
@@ -25,5 +25,6 @@ if(!parsed.success) {
     console.log(parsed.error);
     process.exit(1)
 }
+// console.log(parsed.data);
 
 export const env = parsed.data

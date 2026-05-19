@@ -43,6 +43,8 @@ export function verifyAdminToken(req: AuthRequest, res: Response, next: NextFunc
     if(!token) return res.status(401).json({ message: "No token provided" });
     try {
         const payload = jwt.verify(token, env.JWT_SECRET) as IToken
+        console.log(payload);
+        
         if(payload.role !== 'ADMIN') return res.status(403).json({ message: "Access denied: Admins only" })
         req.user = payload
         next()
