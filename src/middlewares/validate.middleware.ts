@@ -1,12 +1,22 @@
-import { ZodType } from 'zod'
+import { ZodError, ZodType, z } from 'zod'
 import type { Request, Response, NextFunction } from 'express'
 import { ApiError } from '../utils/ApiError.js'
 
 
-const validate = (schema: ZodType) => (req: Request, res: Response, next: NextFunction) => {
+export const validate = (schema: ZodType) => (req: Request, res: Response, next: NextFunction) => {
     try {
         schema.parse(req.body)
+        next()
     } catch (error) {
-        next(new ApiError("Invalid request body", 422))
+        if(error instanceof ZodError) {
+            // for (const element of error.flatten()) {
+                
+            // }
+            
+            return res.status(422).json(new ApiError("Invalid request body", 422, error.flatten().fieldErrors))
+            // console.log(z.treeifyError(error));
+            
+        }
+        next(error)
     }
 }
