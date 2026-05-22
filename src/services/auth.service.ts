@@ -37,8 +37,10 @@ class Auth {
                 lastName: true,
                 otp: true,
                 otpCreatedAt: true,
+                avatarUrl: true,
                 isVerified: true,
                 password: true,
+                refreshTokenHash: true,
                 email: true,
                 phone: true,
                 role: true,
@@ -67,7 +69,7 @@ class Auth {
         });
     }
 
-    static async updateOtp(email: string, otp: number, otpCreatedAt: Date) {
+    static async updateOtp(email: string, otp: number, otpCreatedAt: string) {
         return await prisma.user.update({
             where: { email },
             data: {
@@ -102,6 +104,40 @@ class Auth {
                 otp: true,
                 role: true,
                 isVerified: true,
+            },
+        });
+    }
+
+    static async storeRefreshToken(refreshToken: string, email: string) {
+        return await prisma.user.update({
+            where: { email },
+            data: { refreshTokenHash: refreshToken },
+            select: {
+                email: true,
+            },
+        });
+    }
+
+    static async storeAvatarUrl(email: string, url: string) {
+        return prisma.user.update({
+            where: { email },
+            data: {
+                avatarUrl: url,
+            },
+            select: {
+                id: true,
+                firstName: true,
+                lastName: true,
+                otp: true,
+                otpCreatedAt: true,
+                avatarUrl: true,
+                isVerified: true,
+                password: true,
+                refreshTokenHash: true,
+                email: true,
+                phone: true,
+                role: true,
+                preferences: true,
             },
         });
     }
