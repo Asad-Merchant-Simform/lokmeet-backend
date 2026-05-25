@@ -6,16 +6,9 @@ export const validate =
     (schema: ZodType) => (req: Request, res: Response, next: NextFunction) => {
         try {
             schema.parse(req.body);
-            // if (req.file) schema.parse(req.file);
-            // else schema.parse(req.body);
             next();
         } catch (error) {
             if (error instanceof ZodError) {
-                // for (const element of error.flatten()) {
-
-                // }
-                console.log(error);
-
                 return res
                     .status(422)
                     .json(
@@ -25,7 +18,6 @@ export const validate =
                             error.flatten().fieldErrors,
                         ),
                     );
-                // console.log(z.treeifyError(error));
             }
             next(error);
         }
@@ -41,11 +33,6 @@ export const validateBodyFile =
             next();
         } catch (error) {
             if (error instanceof ZodError) {
-                // for (const element of error.flatten()) {
-
-                // }
-                console.log(error);
-
                 return res
                     .status(422)
                     .json(
@@ -55,7 +42,6 @@ export const validateBodyFile =
                             error.flatten().fieldErrors,
                         ),
                     );
-                // console.log(z.treeifyError(error));
             }
             next(error);
         }

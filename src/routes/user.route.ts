@@ -11,11 +11,13 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 import {
     changePassword,
     login,
+    logout,
     resendOtp,
     sendPasswordResetLink,
     userRegistration,
     verifyEmail,
 } from '../controllers/auth.controller.js';
+import { jwtMiddleware } from '../middlewares/jwt.middleware.js';
 
 const userRoute = Router();
 
@@ -50,5 +52,7 @@ userRoute.post(
     validate(changePasswordSchema),
     asyncHandler(changePassword),
 );
+
+userRoute.get('/logout', jwtMiddleware('USER'), asyncHandler(logout));
 
 export { userRoute };

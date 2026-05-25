@@ -51,16 +51,6 @@ const fileSchema = z.object({
     email: z.email(),
 });
 
-// z
-//     .instanceof(File)
-//     .refine(
-//         (file) =>
-//             ['image/png', 'image/jpeg', 'image/jpg', 'image/svg+xml'].includes(
-//                 file.type,
-//             ),
-//         'Invalid image file type',
-//     );
-
 export type userRegistrationType = z.infer<typeof userRegistrationSchema>;
 export {
     userRegistrationSchema,

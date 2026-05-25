@@ -1,5 +1,4 @@
 import { prisma } from '../config/db.js';
-import type { userRegistrationType } from '../schemas/user.schema.js';
 import type { IRepoCreateUser } from '../types/auth.types.js';
 
 class AuthRepository {
@@ -109,9 +108,9 @@ class AuthRepository {
         });
     }
 
-    static async storeRefreshToken(refreshToken: string, email: string) {
+    static async storeRefreshToken(refreshToken: string, id: string) {
         return await prisma.user.update({
-            where: { email },
+            where: { id },
             data: { refreshTokenHash: refreshToken },
             select: {
                 email: true,

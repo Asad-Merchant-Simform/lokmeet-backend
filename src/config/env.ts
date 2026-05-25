@@ -25,6 +25,5 @@ if (!parsed.success) {
     console.log(parsed.error);
     process.exit(1);
 }
-// console.log(parsed.data);
 
 export const env = parsed.data;
