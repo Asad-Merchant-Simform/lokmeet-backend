@@ -1,7 +1,7 @@
 import { env } from '../config/env.js';
 import type { Request, Response, NextFunction } from 'express';
 import { generateAccessToken, verifyToken } from '../utils/jwt.js';
-import { Auth } from '../services/auth.service.js';
+import { AuthRepository } from '../repository/auth.repository.js';
 import type { AuthRequest } from '../types/jwt.types.js';
 export const jwtMiddleware =
     (role: 'USER' | 'ADMIN') =>
@@ -16,7 +16,7 @@ export const jwtMiddleware =
             const payload = verifyToken(accessToken, env.ACCESS_TOKEN_SECRET);
             console.log(payload);
 
-            const user = await Auth.getUser(payload.email);
+            const user = await AuthRepository.getUserById(payload.id);
             // console.log(user, role);
             // if (user?.role === role) console.log('equal');
 
@@ -36,17 +36,21 @@ export const jwtMiddleware =
                     refreshToken,
                     env.REFRESH_TOKEN_SECRET,
                 );
-                const user = await Auth.getUser(payload.email);
+                const user = await AuthRepository.getUserById(payload.id);
                 if (user?.role !== role)
                     return res
                         .status(403)
                         .json({ message: 'Unauthorised access.' });
                 if (user?.refreshTokenHash !== refreshToken)
                     return res.status(403).json({ message: 'Invalid session' });
-                const newAccessToken = generateAccessToken(user.email);
+                const newAccessToken = generateAccessToken(user.id);
 
-                res.cookie('accessToken', newAccessToken, { httpOnly: true });
-                req.body.user = payload;
+                res.cookie('accessToken', newAccessToken, {
+                    httpOnly: true,
+                    secure: true,
+                    sameSite: 'strict',
+                });
+                req.user = payload;
                 next();
             } catch (error) {
                 return res.status(403).json({ message: 'Please login again' });

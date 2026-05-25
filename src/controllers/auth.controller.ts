@@ -18,6 +18,7 @@ import {
 import { sendEmail } from '../utils/sendEmail.js';
 import { uploadImage } from '../utils/cloudinary.js';
 import { env } from '../config/env.js';
+import type { AuthRequest } from '../types/jwt.types.js';
 
 const cookieOptions = {
     httpOnly: true,
@@ -88,10 +89,10 @@ export async function sendPasswordResetLink(req: Request, res: Response) {
         res.status(200).json(
             new ApiResponse(200, 'Password reset link send on your mail.'),
         );
-
-    res.status(301).json(
-        new ApiResponse(301, 'Please verify your email', user.user),
-    );
+    else
+        res.status(301).json(
+            new ApiResponse(301, 'Please verify your email', user.user),
+        );
 }
 
 export async function changePassword(req: Request, res: Response) {
@@ -104,6 +105,14 @@ export async function changePassword(req: Request, res: Response) {
     res.status(201).json(
         new ApiResponse(201, 'Password updated successfully', user),
     );
+}
+
+export async function logout(req: AuthRequest, res: Response) {
+    await AuthService.logout(req.user.id);
+    res.clearCookie('accessToken', cookieOptions);
+    res.clearCookie('refreshToken', cookieOptions);
+
+    res.status(200).json(new ApiResponse(200, 'Logout successful'));
 }
 
 // export async function changeAvatarUrl(req: Request, res: Response) {

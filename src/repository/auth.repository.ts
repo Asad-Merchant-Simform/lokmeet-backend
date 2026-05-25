@@ -142,6 +142,21 @@ class AuthRepository {
             },
         });
     }
+
+    static async getUserById(id: string) {
+        return await prisma.user.findUnique({
+            where: { id },
+        });
+    }
+
+    static async removeRefreshToken(id: string) {
+        return await prisma.user.update({
+            where: { id },
+            data: {
+                refreshTokenHash: null,
+            },
+        });
+    }
 }
 
 export { AuthRepository };

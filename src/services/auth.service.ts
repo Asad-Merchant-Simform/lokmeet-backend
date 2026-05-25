@@ -16,6 +16,7 @@ import {
     generateJWTToken,
     verifyJWTToken,
 } from '../utils/jwt.js';
+import type { AuthRequest } from '../types/jwt.types.js';
 
 class AuthService {
     static async createUser(data: ICreateUser) {
@@ -49,7 +50,7 @@ class AuthService {
         if (user.otp !== data.otp) throw new ApiError('Invalid OTP', 400);
         const updatedUser = await AuthRepository.updateVerification(data.email);
         const { accessToken, refreshToken } = generateRefreshAndAccessToken(
-            data.email,
+            user.id,
         );
         await AuthRepository.storeRefreshToken(refreshToken, data.email);
         return {
@@ -94,7 +95,7 @@ class AuthService {
             if (!isPasswordSame)
                 throw new ApiError('Invalid credentials password', 404);
             const { accessToken, refreshToken } = generateRefreshAndAccessToken(
-                data.email,
+                user.id,
             );
             await AuthRepository.storeRefreshToken(refreshToken, data.email);
             return {
@@ -187,6 +188,10 @@ class AuthService {
         );
 
         return updatedUser;
+    }
+
+    static async logout(id: string) {
+        await AuthRepository.removeRefreshToken(id);
     }
 }
 

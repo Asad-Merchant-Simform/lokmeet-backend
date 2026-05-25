@@ -8,12 +8,16 @@ import type { IToken } from '../types/jwt.types.js';
 //     role: 'USER' | 'ADMIN';
 // }
 
-export function generateRefreshAndAccessToken(email: String) {
-    const refreshToken = jwt.sign({ email }, env.REFRESH_TOKEN_SECRET, {
+interface IPasswordReset {
+    email: string;
+}
+
+export function generateRefreshAndAccessToken(id: String) {
+    const refreshToken = jwt.sign({ id }, env.REFRESH_TOKEN_SECRET, {
         expiresIn: env.REFRESH_TOKEN_EXPIRE_TIME as StringValue,
     });
 
-    const accessToken = jwt.sign({ email }, env.ACCESS_TOKEN_SECRET, {
+    const accessToken = jwt.sign({ id }, env.ACCESS_TOKEN_SECRET, {
         expiresIn: env.ACCESS_TOKEN_EXPIRE_TIME as StringValue,
     });
 
@@ -31,8 +35,8 @@ export function verifyToken(accessToken: string, tokenSecret: string) {
     }
 }
 
-export function generateAccessToken(email: string) {
-    const accessToken = jwt.sign({ email }, env.ACCESS_TOKEN_SECRET, {
+export function generateAccessToken(id: string) {
+    const accessToken = jwt.sign({ id }, env.ACCESS_TOKEN_SECRET, {
         expiresIn: env.ACCESS_TOKEN_EXPIRE_TIME as StringValue,
     });
     return accessToken;
@@ -51,7 +55,7 @@ export function verifyJWTToken(token: string) {
     console.log(token);
 
     try {
-        const payload = jwt.verify(token, env.JWT_SECRET) as IToken;
+        const payload = jwt.verify(token, env.JWT_SECRET) as IPasswordReset;
         console.log(payload);
 
         return payload;

@@ -1,9 +1,9 @@
 import type { Request } from 'express';
 
 export interface IToken {
-    email: string;
+    id: string;
 }
 
 export interface AuthRequest extends Request {
-    user?: IToken;
+    user: IToken;
 }
