@@ -4,24 +4,28 @@ import type {
     ILogin,
     IResendOTP,
     IVerifyEmail,
-} from '../types/auth.types.js';
-import bcrypt from 'bcrypt';
-import crypto from 'crypto';
-import { sendEmail } from '../utils/sendEmail.js';
-import { otpMail, resetPassword } from '../utils/emailTemplates.js';
-import { AuthRepository } from '../repository/auth.repository.js';
-import { ApiError } from '../utils/ApiError.js';
+} from "../types/auth.types.js";
+import bcrypt from "bcrypt";
+import crypto from "crypto";
+import { sendEmail } from "../utils/sendEmail.js";
+import { otpMail, resetPassword } from "../utils/emailTemplates.js";
+import { AuthRepository } from "../repository/auth.repository.js";
+import { ApiError } from "../utils/ApiError.js";
 import {
     generateRefreshAndAccessToken,
     generateJWTToken,
     verifyJWTToken,
-} from '../utils/jwt.js';
+} from "../utils/jwt.js";
+import { env } from "../config/env.js";
 
 class AuthService {
-    static async createUser(data: ICreateUser) {
+    static async registerUser(data: ICreateUser) {
         const user = await AuthRepository.getUser(data.email);
-        if (user) throw new ApiError('User already exist.', 409);
-        const hashedPassword = await bcrypt.hash(data.password, 10);
+        if (user) throw new ApiError("User already exist.", 409);
+        const hashedPassword = await bcrypt.hash(
+            data.password,
+            env.SALT_ROUNDS,
+        );
         const otp = crypto.randomInt(100000, 1000000);
         const otpCreatedAt = new Date().toISOString();
         const newUser = await AuthRepository.createUser({
@@ -32,12 +36,12 @@ class AuthService {
         });
         sendEmail(
             newUser.email,
-            'Email verification',
+            "Email verification",
             otpMail
-                .replace('{{OTP_CODE}}', String(newUser.otp))
-                .replace('{{VALIDITY_MINUTES}}', '10')
+                .replace("{{OTP_CODE}}", String(newUser.otp))
+                .replace("{{VALIDITY_MINUTES}}", "10")
                 .replace(
-                    '{{UserName}}',
+                    "{{UserName}}",
                     `${newUser.firstName} ${newUser.lastName}`,
                 ),
         );
@@ -46,12 +50,15 @@ class AuthService {
 
     static async verifyEmail(data: IVerifyEmail) {
         const user = await AuthRepository.getUser(data.email);
-        if (!user) throw new ApiError('User does not exist', 404);
-        let otpCreatedAt = new Date(user.otpCreatedAt!).getTime();
-        let time = new Date().getTime();
+        if (!user) throw new ApiError("User does not exist", 404);
+        if (user.isVerified) throw new ApiError("User already verified", 400);
+        if (!user.otpCreatedAt || !user.otp)
+            throw new ApiError("No otp found", 404);
+        const otpCreatedAt = new Date(user.otpCreatedAt).getTime();
+        const time = new Date().getTime();
         if (time - otpCreatedAt > 1000 * 60 * 10)
-            throw new ApiError('OTP time expired', 401);
-        if (user.otp !== data.otp) throw new ApiError('Invalid OTP', 401);
+            throw new ApiError("OTP time expired", 401);
+        if (user.otp !== data.otp) throw new ApiError("Invalid OTP", 401);
         const updatedUser = await AuthRepository.updateVerification(data.email);
         const { accessToken, refreshToken } = generateRefreshAndAccessToken(
             user.id,
@@ -66,9 +73,9 @@ class AuthService {
 
     static async resendOtp(data: IResendOTP) {
         const user = await AuthRepository.getUser(data.email);
-        if (!user) throw new ApiError('User does not exist', 404);
-        let otp = crypto.randomInt(100000, 1000000);
-        let otpCreatedAt = new Date().toISOString();
+        if (!user) throw new ApiError("User does not exist", 404);
+        const otp = crypto.randomInt(100000, 1000000);
+        const otpCreatedAt = new Date().toISOString();
         const updatedUser = await AuthRepository.updateOtp(
             data.email,
             otp,
@@ -76,12 +83,12 @@ class AuthService {
         );
         sendEmail(
             updatedUser.email,
-            'Email verification',
+            "Email verification",
             otpMail
-                .replace('{{OTP_CODE}}', String(updatedUser.otp))
-                .replace('{{VALIDITY_MINUTES}}', '10')
+                .replace("{{OTP_CODE}}", String(updatedUser.otp))
+                .replace("{{VALIDITY_MINUTES}}", "10")
                 .replace(
-                    '{{UserName}}',
+                    "{{UserName}}",
                     `${updatedUser.firstName} ${updatedUser.lastName}`,
                 ),
         );
@@ -90,14 +97,14 @@ class AuthService {
 
     static async login(data: ILogin) {
         const user = await AuthRepository.getUser(data.email);
-        if (!user) throw new ApiError('Invalid credentials.', 404);
+        if (!user) throw new ApiError("Invalid credentials.", 404);
         if (user.isVerified) {
             const isPasswordSame = await bcrypt.compare(
                 data.password,
                 user.password,
             );
             if (!isPasswordSame)
-                throw new ApiError('Invalid credentials.', 404);
+                throw new ApiError("Invalid credentials.", 404);
             const { accessToken, refreshToken } = generateRefreshAndAccessToken(
                 user.id,
             );
@@ -109,8 +116,8 @@ class AuthService {
                 refreshToken,
             };
         } else {
-            let otp = crypto.randomInt(100000, 1000000);
-            let otpCreatedAt = new Date().toISOString();
+            const otp = crypto.randomInt(100000, 1000000);
+            const otpCreatedAt = new Date().toISOString();
             const updatedUser = await AuthRepository.updateOtp(
                 data.email,
                 otp,
@@ -118,12 +125,12 @@ class AuthService {
             );
             sendEmail(
                 updatedUser.email,
-                'Email verification',
+                "Email verification",
                 otpMail
-                    .replace('{{OTP_CODE}}', String(updatedUser.otp))
-                    .replace('{{VALIDITY_MINUTES}}', '10')
+                    .replace("{{OTP_CODE}}", String(updatedUser.otp))
+                    .replace("{{VALIDITY_MINUTES}}", "10")
                     .replace(
-                        '{{UserName}}',
+                        "{{UserName}}",
                         `${updatedUser.firstName} ${updatedUser.lastName}`,
                     ),
             );
@@ -135,10 +142,10 @@ class AuthService {
 
     static async sendPasswordResetLink(data: IResendOTP) {
         const user = await AuthRepository.getUser(data.email);
-        if (!user) throw new ApiError('User does not exist', 403);
+        if (!user) throw new ApiError("User does not exist", 403);
         if (!user.isVerified) {
-            let otp = crypto.randomInt(100000, 1000000);
-            let otpCreatedAt = new Date().toISOString();
+            const otp = crypto.randomInt(100000, 1000000);
+            const otpCreatedAt = new Date().toISOString();
             const updatedUser = await AuthRepository.updateOtp(
                 data.email,
                 otp,
@@ -146,12 +153,12 @@ class AuthService {
             );
             sendEmail(
                 updatedUser.email,
-                'Email verification',
+                "Email verification",
                 otpMail
-                    .replace('{{OTP_CODE}}', String(updatedUser.otp))
-                    .replace('{{VALIDITY_MINUTES}}', '10')
+                    .replace("{{OTP_CODE}}", String(updatedUser.otp))
+                    .replace("{{VALIDITY_MINUTES}}", "10")
                     .replace(
-                        '{{UserName}}',
+                        "{{UserName}}",
                         `${updatedUser.firstName} ${updatedUser.lastName}`,
                     ),
             );
@@ -161,16 +168,16 @@ class AuthService {
             };
         } else {
             const token = generateJWTToken(data.email);
-            const link = `http://localhost:3000/change-password?verifyToken=${token}`;
+            const link = `${env.FRONTEND_URL}/change-password?verifyToken=${token}`;
             sendEmail(
                 user.email,
-                'Reset Password',
+                "Reset Password",
                 resetPassword
                     .replace(
-                        '{{user_name}}',
+                        "{{user_name}}",
                         `${user.firstName} ${user.lastName}`,
                     )
-                    .replace('{{reset_link}}', link),
+                    .replace("{{reset_link}}", link),
             );
             return {
                 success: true,
@@ -181,10 +188,13 @@ class AuthService {
     static async changePassword(data: IChangePassword) {
         const payload = verifyJWTToken(data.verifyToken);
         const user = await AuthRepository.getUser(payload.email);
-        if (!user) throw new ApiError('User not found', 403);
+        if (!user) throw new ApiError("User not found", 403);
         if (data.newPassword !== data.confirmPassword)
-            throw new ApiError('Password does not match', 404);
-        const hashedPassword = await bcrypt.hash(data.newPassword, 10);
+            throw new ApiError("Password does not match", 404);
+        const hashedPassword = await bcrypt.hash(
+            data.newPassword,
+            env.SALT_ROUNDS,
+        );
         const updatedUser = await AuthRepository.updatePassword(
             payload.email,
             hashedPassword,

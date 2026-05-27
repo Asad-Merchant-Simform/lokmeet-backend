@@ -1,28 +1,28 @@
-import { env } from '../config/env.js';
-import type { Request, Response, NextFunction, RequestHandler } from 'express';
-import { generateAccessToken, verifyToken } from '../utils/jwt.js';
-import { AuthRepository } from '../repository/auth.repository.js';
+import { env } from "../config/env.js";
+import type { Request, Response, NextFunction } from "express";
+import { generateAccessToken, verifyToken } from "../utils/jwt.js";
+import { AuthRepository } from "../repository/auth.repository.js";
 export const jwtMiddleware =
-    (role: 'USER' | 'ADMIN') =>
+    (role: "USER" | "ADMIN") =>
     async (req: Request, res: Response, next: NextFunction) => {
         const accessToken = req.cookies.accessToken;
         const refreshToken = req.cookies.refreshToken;
         if (!accessToken) {
-            res.status(401).json({ message: 'Unauthorized' });
+            res.status(401).json({ message: "Unauthorized" });
             return;
         }
         try {
             const payload = verifyToken(accessToken, env.ACCESS_TOKEN_SECRET);
             const user = await AuthRepository.getUserById(payload.id);
             if (user?.role !== role) {
-                res.status(403).json({ message: 'Unauthorised access.' });
+                res.status(403).json({ message: "Unauthorised access." });
                 return;
             }
             req.user = payload;
             next();
         } catch (error) {
             if (!refreshToken) {
-                res.status(401).json({ message: 'Unauthorized' });
+                res.status(401).json({ message: "Unauthorized" });
                 return;
             }
             try {
@@ -32,24 +32,24 @@ export const jwtMiddleware =
                 );
                 const user = await AuthRepository.getUserById(payload.id);
                 if (user?.role !== role) {
-                    res.status(403).json({ message: 'Unauthorised access.' });
+                    res.status(403).json({ message: "Unauthorised access." });
                     return;
                 }
                 if (user?.refreshTokenHash !== refreshToken) {
-                    res.status(403).json({ message: 'Invalid session' });
+                    res.status(403).json({ message: "Invalid session" });
                     return;
                 }
                 const newAccessToken = generateAccessToken(user.id);
 
-                res.cookie('accessToken', newAccessToken, {
+                res.cookie("accessToken", newAccessToken, {
                     httpOnly: true,
-                    secure: env.NODE_ENV === 'production',
-                    sameSite: 'strict',
+                    secure: env.NODE_ENV === "production",
+                    sameSite: "strict",
                 });
                 req.user = payload;
                 next();
             } catch (error) {
-                res.status(403).json({ message: 'Please login again' });
+                res.status(403).json({ message: "Please login again" });
             }
         }
     };

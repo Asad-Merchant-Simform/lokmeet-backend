@@ -1,13 +1,13 @@
-import { Router } from 'express';
-import { validate } from '../middlewares/validate.middleware.js';
+import { Router } from "express";
+import { validate } from "../middlewares/validate.middleware.js";
 import {
     changePasswordSchema,
     emailVerificationSchema,
     loginSchema,
     resendOtpSchema,
     userRegistrationSchema,
-} from '../schemas/user.schema.js';
-import { asyncHandler } from '../utils/asyncHandler.js';
+} from "../schemas/user.schema.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
 import {
     changePassword,
     login,
@@ -16,43 +16,43 @@ import {
     sendPasswordResetLink,
     userRegistration,
     verifyEmail,
-} from '../controllers/auth.controller.js';
-import { jwtMiddleware } from '../middlewares/jwt.middleware.js';
+} from "../controllers/auth.controller.js";
+import { jwtMiddleware } from "../middlewares/jwt.middleware.js";
 
 const userRoute = Router();
 
 userRoute.post(
-    '/register',
+    "/register",
     validate(userRegistrationSchema),
     asyncHandler(userRegistration),
 );
 
 userRoute.post(
-    '/verify-email',
+    "/verify-email",
     validate(emailVerificationSchema),
     asyncHandler(verifyEmail),
 );
 
 userRoute.post(
-    '/resend-otp',
+    "/resend-otp",
     validate(resendOtpSchema),
     asyncHandler(resendOtp),
 );
 
-userRoute.post('/login', validate(loginSchema), asyncHandler(login));
+userRoute.post("/login", validate(loginSchema), asyncHandler(login));
 
 userRoute.post(
-    '/password-reset-link',
+    "/password-reset-link",
     validate(resendOtpSchema),
     asyncHandler(sendPasswordResetLink),
 );
 
 userRoute.post(
-    '/change-password',
+    "/change-password",
     validate(changePasswordSchema),
     asyncHandler(changePassword),
 );
 
-userRoute.get('/logout', jwtMiddleware('USER'), asyncHandler(logout));
+userRoute.get("/logout", jwtMiddleware("USER"), asyncHandler(logout));
 
 export { userRoute };

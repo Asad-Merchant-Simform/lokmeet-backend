@@ -1,6 +1,6 @@
-import { ZodError, ZodType, z } from 'zod';
-import type { Request, Response, NextFunction } from 'express';
-import { ApiError } from '../utils/ApiError.js';
+import { ZodError, ZodType } from "zod";
+import type { Request, Response, NextFunction } from "express";
+import { ApiError } from "../utils/ApiError.js";
 
 export const validate =
     (schema: ZodType) => (req: Request, res: Response, next: NextFunction) => {
@@ -13,7 +13,7 @@ export const validate =
                     .status(422)
                     .json(
                         new ApiError(
-                            'Invalid request body',
+                            "Invalid request body",
                             422,
                             error.flatten().fieldErrors,
                         ),
@@ -37,7 +37,7 @@ export const validateBodyFile =
                     .status(422)
                     .json(
                         new ApiError(
-                            'Invalid request body',
+                            "Invalid request body",
                             422,
                             error.flatten().fieldErrors,
                         ),

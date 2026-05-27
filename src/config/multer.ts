@@ -1,24 +1,23 @@
-import multer from 'multer'
-import type { Request } from 'express'
-
+import multer from "multer";
+import type { Request } from "express";
 
 const storage = multer.diskStorage({
-    destination: function(
+    destination: function (
         req: Request,
-        file: Express.Multer.File, 
-        cb: (error: Error | null, destination: string) => void
+        file: Express.Multer.File,
+        cb: (error: Error | null, destination: string) => void,
     ) {
-        cb(null,  'tmp')
+        cb(null, "tmp");
     },
     filename(
-        req: Request, 
-        file: Express.Multer.File, 
-        cb: (error: Error | null, destination: string) => void
+        req: Request,
+        file: Express.Multer.File,
+        cb: (error: Error | null, destination: string) => void,
     ) {
-        cb(null,  Date.now() + '-' + file.originalname)
+        cb(null, Date.now() + "-" + file.originalname);
     },
-})
+});
 
-const upload = multer({ storage: storage })
+const upload = multer({ storage: storage });
 
-export { upload }
+export { upload };

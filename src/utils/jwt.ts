@@ -1,14 +1,14 @@
-import { env } from '../config/env.js';
-import jwt from 'jsonwebtoken';
-import type { StringValue } from 'ms';
-import type { IToken } from '../types/jwt.types.js';
-import { ApiError } from './ApiError.js';
+import { env } from "../config/env.js";
+import jwt from "jsonwebtoken";
+import type { StringValue } from "ms";
+import type { IToken } from "../types/jwt.types.js";
+import { ApiError } from "./ApiError.js";
 
 interface IPasswordReset {
     email: string;
 }
 
-export function generateRefreshAndAccessToken(id: String) {
+export function generateRefreshAndAccessToken(id: string) {
     const refreshToken = jwt.sign({ id }, env.REFRESH_TOKEN_SECRET, {
         expiresIn: env.REFRESH_TOKEN_EXPIRE_TIME as StringValue,
     });
@@ -25,7 +25,7 @@ export function verifyToken(accessToken: string, tokenSecret: string) {
         const payload = jwt.verify(accessToken, tokenSecret) as IToken;
         return payload;
     } catch (error) {
-        throw new ApiError('Invalid token', 401);
+        throw new ApiError("Invalid token", 401);
     }
 }
 
@@ -48,6 +48,6 @@ export function verifyJWTToken(token: string) {
         const payload = jwt.verify(token, env.JWT_SECRET) as IPasswordReset;
         return payload;
     } catch (error) {
-        throw new ApiError('Invalid token', 401);
+        throw new ApiError("Invalid token", 401);
     }
 }

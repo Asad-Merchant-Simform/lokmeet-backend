@@ -1,7 +1,6 @@
-import { ApiError } from '../utils/ApiError.js';
-import type { Request, Response, NextFunction } from 'express';
-import { env } from '../config/env.js';
-import { Prisma } from '../generated/prisma/client.js';
+import { ApiError } from "../utils/ApiError.js";
+import type { Request, Response, NextFunction } from "express";
+import { env } from "../config/env.js";
 
 export const errorHandler = (
     error: Error,
@@ -13,13 +12,13 @@ export const errorHandler = (
         return res.status(error.statusCode).json({
             status: error.statusCode,
             message: error.message,
-            data: env.NODE_ENV === 'development' ? error.stack : undefined,
+            data: env.NODE_ENV === "development" ? error.stack : undefined,
         });
-    } else if (error instanceof Prisma.PrismaClientKnownRequestError) {
-        return res.status(Number(error.code)).json({
-            status: error.code,
-            message: error.message,
-            data: env.NODE_ENV === 'development' ? error.stack : undefined,
+    } else {
+        return res.status(500).json({
+            status: 500,
+            message: "Internal server error",
+            data: env.NODE_ENV === "development" ? error.stack : undefined,
         });
     }
 };

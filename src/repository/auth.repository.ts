@@ -1,5 +1,5 @@
-import { prisma } from '../config/db.js';
-import type { IRepoCreateUser } from '../types/auth.types.js';
+import { prisma } from "../config/db.js";
+import type { IRepoCreateUser } from "../types/auth.types.js";
 
 class AuthRepository {
     static async createUser(data: IRepoCreateUser) {
