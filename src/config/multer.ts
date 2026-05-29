@@ -1,5 +1,6 @@
 import multer from "multer";
 import type { Request } from "express";
+import crypto from "crypto";
 
 const storage = multer.diskStorage({
     destination: function (
@@ -14,7 +15,7 @@ const storage = multer.diskStorage({
         file: Express.Multer.File,
         cb: (error: Error | null, destination: string) => void,
     ) {
-        cb(null, Date.now() + "-" + file.originalname);
+        cb(null, crypto.randomUUID() + "-" + file.originalname);
     },
 });
 

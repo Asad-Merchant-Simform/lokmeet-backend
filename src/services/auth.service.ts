@@ -74,6 +74,7 @@ class AuthService {
     static async resendOtp(data: IResendOTP) {
         const user = await AuthRepository.getUser(data.email);
         if (!user) throw new ApiError("User does not exist", 404);
+        if (user.isVerified) throw new ApiError("User already verified", 404);
         const otp = crypto.randomInt(100000, 1000000);
         const otpCreatedAt = new Date().toISOString();
         const updatedUser = await AuthRepository.updateOtp(

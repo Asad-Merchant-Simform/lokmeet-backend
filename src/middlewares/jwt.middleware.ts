@@ -2,9 +2,9 @@ import { env } from "../config/env.js";
 import type { Request, Response, NextFunction } from "express";
 import { generateAccessToken, verifyToken } from "../utils/jwt.js";
 import { AuthRepository } from "../repository/auth.repository.js";
+import { Role } from "../generated/prisma/enums.js";
 export const jwtMiddleware =
-    (role: "USER" | "ADMIN") =>
-    async (req: Request, res: Response, next: NextFunction) => {
+    (role: Role) => async (req: Request, res: Response, next: NextFunction) => {
         const accessToken = req.cookies.accessToken;
         const refreshToken = req.cookies.refreshToken;
         if (!accessToken) {

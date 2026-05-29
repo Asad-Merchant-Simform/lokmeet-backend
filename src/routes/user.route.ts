@@ -18,6 +18,7 @@ import {
     verifyEmail,
 } from "../controllers/auth.controller.js";
 import { jwtMiddleware } from "../middlewares/jwt.middleware.js";
+import { Role } from "../generated/prisma/enums.js";
 
 const userRoute = Router();
 
@@ -53,6 +54,6 @@ userRoute.post(
     asyncHandler(changePassword),
 );
 
-userRoute.get("/logout", jwtMiddleware("USER"), asyncHandler(logout));
+userRoute.get("/logout", jwtMiddleware(Role.USER), asyncHandler(logout));
 
 export { userRoute };
