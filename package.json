@@ -15,7 +15,10 @@
     "author": "",
     "license": "ISC",
     "lint-staged": {
-        "**/*": "prettier --write --ignore-unknown"
+        "**/*": [
+            "eslint --fix",
+            "prettier --write --ignore-unknown"
+        ]
     },
     "type": "module",
     "devDependencies": {

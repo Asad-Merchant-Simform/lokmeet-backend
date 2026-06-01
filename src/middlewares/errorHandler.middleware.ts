@@ -10,7 +10,6 @@ export const errorHandler = (
 ) => {
     if (error instanceof ApiError) {
         return res.status(error.statusCode).json({
-            status: error.statusCode,
             message: error.message,
             data: env.NODE_ENV === "development" ? error.stack : undefined,
         });

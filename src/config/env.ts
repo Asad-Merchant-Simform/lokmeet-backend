@@ -12,7 +12,7 @@ const envSchema = z.object({
     GMAIL_ACCOUNT_PASS_KEY: z.string(),
     GMAIL_ACCOUNT: z.string(),
     JWT_EXPIRE_TIME: z.string(),
-    SALT_ROUNDS: z.number(),
+    SALT_ROUNDS: z.coerce.number(),
     FRONTEND_URL: z.string(),
     REFRESH_TOKEN_SECRET: z.string(),
     ACCESS_TOKEN_SECRET: z.string(),

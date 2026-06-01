@@ -15,7 +15,7 @@ import {
     resendOtp,
     sendPasswordResetLink,
     userRegistration,
-    verifyEmail,
+    verifyOtp,
 } from "../controllers/auth.controller.js";
 import { jwtMiddleware } from "../middlewares/jwt.middleware.js";
 import { Role } from "../generated/prisma/enums.js";
@@ -31,7 +31,7 @@ userRoute.post(
 userRoute.post(
     "/verify-email",
     validate(emailVerificationSchema),
-    asyncHandler(verifyEmail),
+    asyncHandler(verifyOtp),
 );
 
 userRoute.post(

@@ -11,7 +11,7 @@ const cookieOptions = {
 };
 
 export async function userRegistration(req: Request, res: Response) {
-    const user = await AuthService.registerUser({
+    await AuthService.registerUserAndSendOTP({
         email: req.body.email,
         firstName: req.body.firstName,
         lastName: req.body.lastName,
@@ -20,26 +20,27 @@ export async function userRegistration(req: Request, res: Response) {
         preferences: req.body.preferences,
     });
 
-    res.status(201).json(new ApiResponse(201, "OTP send to your email.", user));
+    res.status(201).json(new ApiResponse("OTP send to your email."));
 }
 
-export async function verifyEmail(req: Request, res: Response) {
-    const { accessToken, refreshToken, user } = await AuthService.verifyEmail({
-        email: req.body.email,
-        otp: req.body.otp,
-    });
+export async function verifyOtp(req: Request, res: Response) {
+    const { accessToken, refreshToken, user } =
+        await AuthService.verifyOTPAndSendTokens({
+            email: req.body.email,
+            otp: req.body.otp,
+        });
 
     res.cookie("accessToken", accessToken, cookieOptions);
     res.cookie("refreshToken", refreshToken, cookieOptions);
-    res.status(200).json(new ApiResponse(200, "OTP Verified", user));
+    res.status(200).json(new ApiResponse("OTP Verified", user));
 }
 
 export async function resendOtp(req: Request, res: Response) {
-    const user = await AuthService.resendOtp({
+    await AuthService.resendOtp({
         email: req.body.email,
     });
 
-    res.status(200).json(new ApiResponse(200, "OTP send successfully", user));
+    res.status(200).json(new ApiResponse("OTP send successfully"));
 }
 
 export async function login(req: Request, res: Response) {
@@ -50,42 +51,37 @@ export async function login(req: Request, res: Response) {
 
     if (!user.success)
         res.status(400).json(
-            new ApiResponse(400, "Email not verified. OTP sent to your email."),
+            new ApiResponse("Email not verified. OTP sent to your email."),
         );
     else {
         res.cookie("accessToken", user.accessToken, cookieOptions);
         res.cookie("refreshToken", user.refreshToken, cookieOptions);
 
         res.status(200).json(
-            new ApiResponse(200, "Logged in successfully.", user.user),
+            new ApiResponse("Logged in successfully.", user.user),
         );
     }
 }
 
 export async function sendPasswordResetLink(req: Request, res: Response) {
-    const user = await AuthService.sendPasswordResetLink({
+    const isLinkSend = await AuthService.sendPasswordResetLink({
         email: req.body.email,
     });
-    if (user.success)
+    if (isLinkSend)
         res.status(200).json(
-            new ApiResponse(200, "Password reset link send on your mail."),
+            new ApiResponse("Password reset link send on your mail."),
         );
-    else
-        res.status(400).json(
-            new ApiResponse(400, "Please verify your email", user.user),
-        );
+    else res.status(400).json(new ApiResponse("Please verify your email"));
 }
 
 export async function changePassword(req: Request, res: Response) {
-    const user = await AuthService.changePassword({
+    await AuthService.changePassword({
         verifyToken: req.body.verifyToken,
         newPassword: req.body.newPassword,
         confirmPassword: req.body.confirmPassword,
     });
 
-    res.status(200).json(
-        new ApiResponse(200, "Password updated successfully", user),
-    );
+    res.status(200).json(new ApiResponse("Password updated successfully"));
 }
 
 export async function logout(req: AuthRequest, res: Response) {
@@ -93,7 +89,7 @@ export async function logout(req: AuthRequest, res: Response) {
     res.clearCookie("accessToken", cookieOptions);
     res.clearCookie("refreshToken", cookieOptions);
 
-    res.status(200).json(new ApiResponse(200, "Logout successful"));
+    res.status(200).json(new ApiResponse("Logout successful"));
 }
 
 // export async function changeAvatarUrl(req: Request, res: Response) {

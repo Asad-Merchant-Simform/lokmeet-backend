@@ -1,3 +1,5 @@
+import type { Role } from "../generated/prisma/enums.js";
+
 export interface ICreateUser {
     firstName: string;
     lastName: string;
@@ -31,3 +33,36 @@ export interface IChangePassword {
     newPassword: string;
     confirmPassword: string;
 }
+
+export interface IUserData {
+    user: {
+        id: string;
+        email: string;
+        firstName: string;
+        lastName: string;
+        phone: string;
+        role: Role;
+        isVerified: boolean;
+    };
+    accessToken: string;
+    refreshToken: string;
+}
+
+export type ILoginData =
+    | {
+          success: true;
+          user: {
+              id: string;
+              email: string;
+              firstName: string;
+              lastName: string;
+              phone: string;
+              role: Role;
+              isVerified: boolean;
+          };
+          accessToken: string;
+          refreshToken: string;
+      }
+    | {
+          success: false;
+      };
