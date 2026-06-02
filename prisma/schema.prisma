@@ -5,9 +5,42 @@
 
 generator client {
   provider = "prisma-client"
-  output   = "./generated/prisma"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id               String        @id @default(uuid())
+  firstName        String
+  lastName         String
+  email            String        @unique
+  phone            String
+  password         String
+  avatarUrl        String?
+  role             Role          @default(USER)
+  isOwner          Boolean       @default(false)
+  isVerified       Boolean       @default(false)
+  refreshTokenHash String?
+  otp              Int?
+  otpCreatedAt     DateTime?     @db.Timestamptz(3)
+  preferences      CategoryTag[]
+  reputation       Float         @default(0)
+  createdAt        DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime      @updatedAt @db.Timestamptz(3)
+}
+
+model CategoryTag {
+  id    String  @id @default(uuid())
+  name  String
+  icon  String?
+  color String?
+  users User[]
 }
