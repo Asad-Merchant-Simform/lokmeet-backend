@@ -5,11 +5,6 @@ import {
     VenueStatus,
 } from "../generated/prisma/enums.js";
 
-interface IDoc {
-    id: number;
-    status: DocStatus;
-}
-
 export class AdminRepository {
     static async listOwners(status: OwnerStatus) {
         return await prisma.owner.findMany({
@@ -103,6 +98,7 @@ export class AdminRepository {
                 id,
             },
             select: {
+                id: true,
                 ownerId: true,
                 name: true,
                 venueType: true,
@@ -131,13 +127,18 @@ export class AdminRepository {
         });
     }
 
-    static async updateDocs(docs: IDoc[]) {
-        const updatePromise = docs.map((doc) =>
-            prisma.ownerDoc.update({
-                where: { id: doc.id },
-                data: { status: doc.status },
-            }),
-        );
-        await prisma.$transaction(updatePromise);
+    static async docsCount(id: number[]) {
+        return await prisma.ownerDoc.count({
+            where: {
+                id: { in: id },
+            },
+        });
+    }
+
+    static updateDocs(id: number, status: DocStatus) {
+        return prisma.ownerDoc.update({
+            where: { id },
+            data: { status },
+        });
     }
 }

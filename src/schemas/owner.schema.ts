@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { PropertyPaperType, VenueType } from "../generated/prisma/enums.js";
 
 const registerOwner = z.object({
     businessName: z.string(),

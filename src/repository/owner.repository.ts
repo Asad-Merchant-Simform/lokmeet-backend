@@ -1,24 +1,10 @@
 import { prisma } from "../config/db.js";
 import type { DocEnum } from "../generated/prisma/enums.js";
-
-interface ICreateOwnerRepo {
-    userId: string;
-    businessName: string;
-    panNumber: string;
-    gstNumber: string;
-}
-
-interface IDoc {
-    ownerId: string;
-    docType: DocEnum;
-    docUrl: string;
-}
-
-interface IFindUser {
-    gstNumber: string;
-    panNumber: string;
-    propertyNumber: string;
-}
+import type {
+    ICreateOwnerRepo,
+    IDoc,
+    IFindUser,
+} from "../types/owner.types.js";
 
 export class OwnerRepository {
     static async createOwner(data: ICreateOwnerRepo) {

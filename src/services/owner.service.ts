@@ -4,8 +4,8 @@ import { uploadImage } from "../utils/cloudinary.js";
 import { OwnerRepository } from "../repository/owner.repository.js";
 import { VenueRepository } from "../repository/venue.repository.js";
 import { AuthRepository } from "../repository/auth.repository.js";
-import { UserRepository } from "../repository/user.repository.js";
 import type { ICreateOwner, ICreateVenue } from "../types/owner.types.js";
+import { prisma } from "../config/db.js";
 
 export class OwnerService {
     static async registerOwner(data: ICreateOwner): Promise<void> {
@@ -26,41 +26,54 @@ export class OwnerService {
             uploadImage(gstCertificate.path),
             uploadImage(propertyProof.path),
         ]);
-
-        await OwnerRepository.createOwner({
-            businessName: data.businessName,
-            gstNumber: data.gstNumber,
-            panNumber: data.panNumber,
-            userId: data.userId,
+        await prisma.$transaction(async (tx) => {
+            await tx.owner.create({
+                data: {
+                    businessName: data.businessName,
+                    gstNumber: data.gstNumber,
+                    panNumber: data.panNumber,
+                    userId: data.userId,
+                },
+            });
+            await Promise.all([
+                tx.ownerDoc.create({
+                    data: {
+                        docType: DocEnum.GST_CERT,
+                        docUrl: gstUrl,
+                        ownerId: data.userId,
+                    },
+                }),
+                tx.ownerDoc.create({
+                    data: {
+                        docType: DocEnum.PAN_CARD,
+                        docUrl: panUrl,
+                        ownerId: data.userId,
+                    },
+                }),
+                tx.$executeRaw`
+                    INSERT INTO "Venue"("ownerId", name, "venueType", "propertyType", "propertyNumber", "propertyPaperUrl", capacity, location, street, city, "zipCode", state, "createdAt", "updatedAt")
+                    VALUES(
+                        ${data.userId},
+                        ${data.venueName},
+                        ${data.venueType}::"VenueType",
+                        ${data.propertyPaperType}::"PropertyPaperType",
+                        ${data.propertyNumber},
+                        ${propertyUrl},
+                        ${data.capacity},
+                        ST_SetSRID(ST_MakePoint(${data.log}, ${data.lat}), 4326),
+                        ${data.street},
+                        ${data.city},
+                        ${data.zipCode},
+                        ${data.state},
+                        NOW(),
+                        NOW()
+                )`,
+                tx.user.update({
+                    where: { id: data.userId },
+                    data: { isOwner: true },
+                }),
+            ]);
         });
-        await Promise.all([
-            OwnerRepository.storeDoc({
-                docType: DocEnum.GST_CERT,
-                docUrl: gstUrl,
-                ownerId: data.userId,
-            }),
-            OwnerRepository.storeDoc({
-                docType: DocEnum.PAN_CARD,
-                docUrl: panUrl,
-                ownerId: data.userId,
-            }),
-            VenueRepository.createVenue({
-                capacity: data.capacity,
-                lat: data.lat,
-                log: data.log,
-                name: data.venueName,
-                ownerId: data.userId,
-                propertyNumber: data.propertyNumber,
-                propertyPaperUrl: propertyUrl,
-                properPaperType: data.propertyPaperType,
-                venueType: data.venueType,
-                street: data.street,
-                state: data.state,
-                city: data.city,
-                zipCode: data.zipCode,
-            }),
-            UserRepository.updateUserStatus(data.userId),
-        ]);
     }
 
     static async registerVenue(data: ICreateVenue) {

@@ -1,3 +1,4 @@
+import { prisma } from "../config/db.js";
 import type { OwnerStatus, VenueStatus } from "../generated/prisma/enums.js";
 import { AdminRepository } from "../repository/admin.repository.js";
 import type {
@@ -51,6 +52,12 @@ export class AdminService {
     }
 
     static async updateDocStatus(docs: IDoc[]): Promise<void> {
-        await AdminRepository.updateDocs(docs);
+        const id = docs.map((doc) => doc.id);
+        const cnt = await AdminRepository.docsCount(id);
+        if (cnt !== docs.length) throw new ApiError("Doc not found", 400);
+        const promise = docs.map((doc) =>
+            AdminRepository.updateDocs(doc.id, doc.status),
+        );
+        await prisma.$transaction(promise);
     }
 }

@@ -1,4 +1,5 @@
 import type {
+    DocEnum,
     PropertyPaperType,
     VenueType,
 } from "../generated/prisma/enums.js";
@@ -42,4 +43,22 @@ export interface ICreateVenue {
     state: string;
     zipCode: string;
     street: string;
+}
+
+export interface ICreateOwnerRepo {
+    userId: string;
+    businessName: string;
+    panNumber: string;
+    gstNumber: string;
+}
+
+export interface IDoc {
+    ownerId: string;
+    docType: DocEnum;
+    docUrl: string;
+}
+export interface IFindUser {
+    gstNumber: string;
+    panNumber: string;
+    propertyNumber: string;
 }
