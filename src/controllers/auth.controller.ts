@@ -91,11 +91,3 @@ export async function logout(req: AuthRequest, res: Response) {
 
     res.status(200).json(new ApiResponse("Logout successful"));
 }
-
-// export async function changeAvatarUrl(req: Request, res: Response) {
-//     const user = await Auth.getUser(req.body.email);
-//     if (!user) throw new ApiError('User not found', 404);
-//     const url = await uploadImage(req.file?.path!);
-//     const updatedUser = await Auth.storeAvatarUrl(req.body.email, url!);
-//     res.status(200).json(new ApiResponse(200, 'Image uploaded.', updatedUser));
-// }

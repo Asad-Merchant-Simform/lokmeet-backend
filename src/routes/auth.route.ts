@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { validate } from "../middlewares/validate.middleware.js";
+import { ZodBodyValidator } from "../middlewares/validate.middleware.js";
 import {
     changePasswordSchema,
     emailVerificationSchema,
@@ -24,33 +24,33 @@ const authRoute = Router();
 
 authRoute.post(
     "/register",
-    validate(userRegistrationSchema),
+    ZodBodyValidator(userRegistrationSchema),
     asyncHandler(userRegistration),
 );
 
 authRoute.post(
     "/verify-email",
-    validate(emailVerificationSchema),
+    ZodBodyValidator(emailVerificationSchema),
     asyncHandler(verifyOtp),
 );
 
 authRoute.post(
     "/resend-otp",
-    validate(resendOtpSchema),
+    ZodBodyValidator(resendOtpSchema),
     asyncHandler(resendOtp),
 );
 
-authRoute.post("/login", validate(loginSchema), asyncHandler(login));
+authRoute.post("/login", ZodBodyValidator(loginSchema), asyncHandler(login));
 
 authRoute.post(
     "/password-reset-link",
-    validate(resendOtpSchema),
+    ZodBodyValidator(resendOtpSchema),
     asyncHandler(sendPasswordResetLink),
 );
 
 authRoute.post(
     "/change-password",
-    validate(changePasswordSchema),
+    ZodBodyValidator(changePasswordSchema),
     asyncHandler(changePassword),
 );
 

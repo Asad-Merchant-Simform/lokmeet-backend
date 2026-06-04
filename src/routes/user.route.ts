@@ -1,5 +1,5 @@
 import express from "express";
-import { validate } from "../middlewares/validate.middleware.js";
+import { ZodBodyValidator } from "../middlewares/validate.middleware.js";
 import { registerOwner, registerVenue } from "../schemas/owner.schema.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import {
@@ -20,7 +20,7 @@ userRoute.post(
         { name: "gstCertificate", maxCount: 1 },
         { name: "propertyProof", maxCount: 1 },
     ]),
-    validate(registerOwner),
+    ZodBodyValidator(registerOwner),
     asyncHandler(ownerRegistration),
 );
 
@@ -28,7 +28,7 @@ userRoute.post(
     "/register-venue",
     upload.fields([{ name: "propertyProof", maxCount: 1 }]),
     jwtMiddleware(Role.USER),
-    validate(registerVenue),
+    ZodBodyValidator(registerVenue),
     asyncHandler(venueRegistration),
 );
 

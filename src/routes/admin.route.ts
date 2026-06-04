@@ -1,7 +1,8 @@
 import express from "express";
-import { jwtMiddleware } from "../middlewares/jwt.middleware.js";
-import { Role } from "../generated/prisma/enums.js";
-import { validate } from "../middlewares/validate.middleware.js";
+import {
+    ZodBodyValidator,
+    ZodQueryValidator,
+} from "../middlewares/validate.middleware.js";
 import {
     changeOwnerStatusSchema,
     changeVenueStatusSchema,
@@ -24,52 +25,45 @@ import {
 
 const adminRoute = express.Router();
 
-adminRoute.post(
+adminRoute.get(
     "/list-owners",
-    jwtMiddleware(Role.ADMIN),
-    validate(ownerStatusSchema),
+    ZodQueryValidator(ownerStatusSchema),
     asyncHandler(listOwners),
 );
 
-adminRoute.post(
+adminRoute.get(
     "/list-venues",
-    jwtMiddleware(Role.ADMIN),
-    validate(venueStatusSchema),
+    ZodQueryValidator(venueStatusSchema),
     asyncHandler(listVenues),
 );
 
-adminRoute.post(
+adminRoute.get(
     "/list-venue-details",
-    jwtMiddleware(Role.ADMIN),
-    validate(venueDetailsSchema),
+    ZodQueryValidator(venueDetailsSchema),
     asyncHandler(listVenueDetails),
 );
 
 adminRoute.post(
     "/change-owner-status",
-    jwtMiddleware(Role.ADMIN),
-    validate(changeOwnerStatusSchema),
+    ZodBodyValidator(changeOwnerStatusSchema),
     asyncHandler(changeOwnerStatus),
 );
 
 adminRoute.post(
     "/change-venue-status",
-    jwtMiddleware(Role.ADMIN),
-    validate(changeVenueStatusSchema),
+    ZodBodyValidator(changeVenueStatusSchema),
     asyncHandler(changeVenueStatus),
 );
 
-adminRoute.post(
+adminRoute.get(
     "/list-owner-details",
-    jwtMiddleware(Role.ADMIN),
-    validate(ownerDetailsSchema),
+    ZodQueryValidator(ownerDetailsSchema),
     asyncHandler(listOwnerDetails),
 );
 
 adminRoute.post(
     "/update-doc",
-    jwtMiddleware(Role.ADMIN),
-    validate(docSchema),
+    ZodBodyValidator(docSchema),
     asyncHandler(updateDocStatus),
 );
 

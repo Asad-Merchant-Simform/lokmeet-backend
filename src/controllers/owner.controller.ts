@@ -3,9 +3,6 @@ import { OwnerService } from "../services/owner.service.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 
 export async function ownerRegistration(req: Request, res: Response) {
-    // console.log(req.files);
-
-    // if (!req.files) throw new ApiError("Please provide files.", 400);
     await OwnerService.registerOwner({
         userId: req.user.id,
         businessName: req.body.businessName,
@@ -32,9 +29,6 @@ export async function ownerRegistration(req: Request, res: Response) {
 }
 
 export async function venueRegistration(req: Request, res: Response) {
-    // if (!req.files) throw new ApiError("Please provide files.", 400);
-    // console.log("in controller");
-
     await OwnerService.registerVenue({
         capacity: req.body.capacity,
         files: req.files as {

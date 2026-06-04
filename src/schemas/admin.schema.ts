@@ -23,7 +23,7 @@ const ownerDetailsSchema = z.object({
 });
 
 const venueDetailsSchema = z.object({
-    id: z.number(),
+    id: z.coerce.number(),
 });
 
 const docSchema = z.object({
@@ -34,6 +34,8 @@ const docSchema = z.object({
         }),
     ),
 });
+
+export type ownerStatusType = z.infer<typeof ownerStatusSchema>;
 
 export {
     changeOwnerStatusSchema,
