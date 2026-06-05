@@ -7,7 +7,7 @@ import {
 
 export class AdminRepository {
     static async listOwners(status: OwnerStatus) {
-        return await prisma.owner.findMany({
+        return prisma.owner.findMany({
             where: {
                 status,
             },
@@ -29,7 +29,7 @@ export class AdminRepository {
     }
 
     static async listVenues(status: VenueStatus) {
-        return await prisma.venue.findMany({
+        return prisma.venue.findMany({
             where: {
                 owner: {
                     status: "APPROVED",
@@ -48,7 +48,7 @@ export class AdminRepository {
     }
 
     static async changeOwnerStatus(id: string, status: OwnerStatus) {
-        return await prisma.owner.update({
+        return prisma.owner.update({
             where: {
                 userId: id,
             },
@@ -59,7 +59,7 @@ export class AdminRepository {
     }
 
     static async changeVenueStatus(id: number, status: VenueStatus) {
-        return await prisma.venue.update({
+        return prisma.venue.update({
             where: {
                 id,
             },
@@ -70,7 +70,7 @@ export class AdminRepository {
     }
 
     static async getOwnerDetails(id: string) {
-        return await prisma.owner.findUnique({
+        return prisma.owner.findUnique({
             where: {
                 userId: id,
             },
@@ -93,7 +93,7 @@ export class AdminRepository {
     }
 
     static async getVenueDetails(id: number) {
-        return await prisma.venue.findUnique({
+        return prisma.venue.findUnique({
             where: {
                 id,
             },
@@ -107,7 +107,7 @@ export class AdminRepository {
                 status: true,
                 state: true,
                 city: true,
-                street: true,
+                address: true,
                 zipCode: true,
                 propertyNumber: true,
                 capacity: true,
@@ -128,7 +128,7 @@ export class AdminRepository {
     }
 
     static async docsCount(id: number[]) {
-        return await prisma.ownerDoc.count({
+        return prisma.ownerDoc.count({
             where: {
                 id: { in: id },
             },

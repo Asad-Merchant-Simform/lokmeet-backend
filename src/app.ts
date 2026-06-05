@@ -6,9 +6,15 @@ import { userRoute } from "./routes/user.route.js";
 import { adminRoute } from "./routes/admin.route.js";
 import { jwtMiddleware } from "./middlewares/jwt.middleware.js";
 import { Role } from "./generated/prisma/enums.js";
+import cors from "cors";
 
 const app = express();
 
+app.use(
+    cors({
+        origin: "*",
+    }),
+);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());

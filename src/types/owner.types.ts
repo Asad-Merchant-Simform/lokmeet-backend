@@ -24,7 +24,7 @@ export interface ICreateOwner {
     city: string;
     state: string;
     zipCode: string;
-    street: string;
+    address: string;
 }
 
 export interface ICreateVenue {
@@ -42,7 +42,7 @@ export interface ICreateVenue {
     city: string;
     state: string;
     zipCode: string;
-    street: string;
+    address: string;
 }
 
 export interface ICreateOwnerRepo {

@@ -51,7 +51,7 @@ export class OwnerService {
                     },
                 }),
                 tx.$executeRaw`
-                    INSERT INTO "Venue"("ownerId", name, "venueType", "propertyType", "propertyNumber", "propertyPaperUrl", capacity, location, street, city, "zipCode", state, "createdAt", "updatedAt")
+                    INSERT INTO "Venue"("ownerId", name, "venueType", "propertyType", "propertyNumber", "propertyPaperUrl", capacity, location, address, city, "zipCode", state, "createdAt", "updatedAt")
                     VALUES(
                         ${data.userId},
                         ${data.venueName},
@@ -61,7 +61,7 @@ export class OwnerService {
                         ${propertyUrl},
                         ${data.capacity},
                         ST_SetSRID(ST_MakePoint(${data.log}, ${data.lat}), 4326),
-                        ${data.street},
+                        ${data.address},
                         ${data.city},
                         ${data.zipCode},
                         ${data.state},
@@ -101,7 +101,7 @@ export class OwnerService {
             propertyPaperUrl: url,
             properPaperType: data.propertyPaperType,
             venueType: data.venueType,
-            street: data.street,
+            address: data.address,
             state: data.state,
             city: data.city,
             zipCode: data.zipCode,

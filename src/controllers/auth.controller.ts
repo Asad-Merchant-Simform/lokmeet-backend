@@ -84,6 +84,11 @@ export async function changePassword(req: Request, res: Response) {
     res.status(200).json(new ApiResponse("Password updated successfully"));
 }
 
+export async function categoryTags(req: Request, res: Response) {
+    const tags = await AuthService.categoryTags();
+    res.status(200).json(new ApiResponse("Fetched category tags", tags));
+}
+
 export async function logout(req: AuthRequest, res: Response) {
     await AuthService.logout(req.user.id);
     res.clearCookie("accessToken", cookieOptions);

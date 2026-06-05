@@ -22,7 +22,7 @@ export async function ownerRegistration(req: Request, res: Response) {
         venueType: req.body.venueType,
         city: req.body.city,
         state: req.body.state,
-        street: req.body.street,
+        address: req.body.address,
         zipCode: req.body.zipCode,
     });
     res.status(201).json(new ApiResponse("Owner registered"));
@@ -43,7 +43,7 @@ export async function venueRegistration(req: Request, res: Response) {
         venueType: req.body.venueType,
         city: req.body.city,
         state: req.body.state,
-        street: req.body.street,
+        address: req.body.address,
         zipCode: req.body.zipCode,
     });
     res.status(201).json(new ApiResponse("Venue Registered"));

@@ -120,7 +120,7 @@ model Venue {
   propertyNumber   String                               @unique
   propertyPaperUrl String
   capacity         Int
-  street           String
+  address          String
   city             String
   state            String
   zipCode          String

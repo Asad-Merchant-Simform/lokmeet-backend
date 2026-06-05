@@ -2,7 +2,7 @@ import { prisma } from "../config/db.js";
 
 export class UserRepository {
     static async updateUserStatus(id: string) {
-        return await prisma.user.update({
+        return prisma.user.update({
             where: {
                 id,
             },

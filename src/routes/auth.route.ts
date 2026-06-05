@@ -9,6 +9,7 @@ import {
 } from "../schemas/auth.schema.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import {
+    categoryTags,
     changePassword,
     login,
     logout,
@@ -53,6 +54,8 @@ authRoute.post(
     ZodBodyValidator(changePasswordSchema),
     asyncHandler(changePassword),
 );
+
+authRoute.get("/category-tags", asyncHandler(categoryTags));
 
 authRoute.get("/logout", jwtMiddleware(Role.USER), asyncHandler(logout));
 

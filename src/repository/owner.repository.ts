@@ -8,7 +8,7 @@ import type {
 
 export class OwnerRepository {
     static async createOwner(data: ICreateOwnerRepo) {
-        return await prisma.owner.create({
+        return prisma.owner.create({
             data: {
                 userId: data.userId,
                 businessName: data.businessName,
@@ -19,7 +19,7 @@ export class OwnerRepository {
     }
 
     static async storeDoc(data: IDoc) {
-        return await prisma.ownerDoc.create({
+        return prisma.ownerDoc.create({
             data: {
                 docType: data.docType,
                 ownerId: data.ownerId,
@@ -29,7 +29,7 @@ export class OwnerRepository {
     }
 
     static async findUserByGSTAndPan(data: IFindUser) {
-        return await prisma.owner.findMany({
+        return prisma.owner.findMany({
             where: {
                 OR: [
                     { gstNumber: data.gstNumber },
@@ -45,7 +45,7 @@ export class OwnerRepository {
     }
 
     static async findOwnerById(userId: string) {
-        return await prisma.owner.findUnique({
+        return prisma.owner.findUnique({
             where: {
                 userId,
             },

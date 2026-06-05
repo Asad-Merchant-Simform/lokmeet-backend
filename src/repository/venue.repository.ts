@@ -14,7 +14,7 @@ interface ICreateVenue {
     capacity: number;
     lat: number;
     log: number;
-    street: string;
+    address: string;
     city: string;
     zipCode: string;
     state: string;
@@ -22,8 +22,8 @@ interface ICreateVenue {
 
 export class VenueRepository {
     static async createVenue(data: ICreateVenue) {
-        return await prisma.$executeRaw`
-            INSERT INTO "Venue"("ownerId", name, "venueType", "propertyType", "propertyNumber", "propertyPaperUrl", capacity, location, street, city, "zipCode", state, "createdAt", "updatedAt")
+        return prisma.$executeRaw`
+            INSERT INTO "Venue"("ownerId", name, "venueType", "propertyType", "propertyNumber", "propertyPaperUrl", capacity, location, address, city, "zipCode", state, "createdAt", "updatedAt")
             VALUES(
                 ${data.ownerId},
                 ${data.name},
@@ -33,7 +33,7 @@ export class VenueRepository {
                 ${data.propertyPaperUrl},
                 ${data.capacity},
                 ST_SetSRID(ST_MakePoint(${data.log}, ${data.lat}), 4326),
-                ${data.street},
+                ${data.address},
                 ${data.city},
                 ${data.zipCode},
                 ${data.state},
@@ -44,7 +44,7 @@ export class VenueRepository {
     }
 
     static async findUserByPropertyNumber(propertyNumber: string) {
-        return await prisma.venue.findFirst({
+        return prisma.venue.findFirst({
             where: {
                 propertyNumber: propertyNumber,
             },

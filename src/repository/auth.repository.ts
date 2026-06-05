@@ -4,7 +4,7 @@ import type { IRepoCreateUser } from "../types/auth.types.js";
 class AuthRepository {
     static async createUser(data: IRepoCreateUser) {
         const { preferences, ...userData } = data;
-        return await prisma.user.create({
+        return prisma.user.create({
             data: {
                 ...userData,
                 preferences: {
@@ -29,7 +29,7 @@ class AuthRepository {
     }
 
     static async getUser(email: string) {
-        return await prisma.user.findUnique({
+        return prisma.user.findUnique({
             where: { email },
             select: {
                 id: true,
@@ -50,7 +50,7 @@ class AuthRepository {
     }
 
     static async updateVerification(email: string) {
-        return await prisma.user.update({
+        return prisma.user.update({
             where: { email },
             data: {
                 isVerified: true,
@@ -70,7 +70,7 @@ class AuthRepository {
     }
 
     static async updateOtp(email: string, otp: number, otpCreatedAt: string) {
-        return await prisma.user.update({
+        return prisma.user.update({
             where: { email },
             data: {
                 otp: otp,
@@ -90,7 +90,7 @@ class AuthRepository {
     }
 
     static async updatePassword(email: string, password: string) {
-        return await prisma.user.update({
+        return prisma.user.update({
             where: { email },
             data: {
                 password,
@@ -109,7 +109,7 @@ class AuthRepository {
     }
 
     static async storeRefreshToken(refreshToken: string, id: string) {
-        return await prisma.user.update({
+        return prisma.user.update({
             where: { id },
             data: { refreshTokenHash: refreshToken },
             select: {
@@ -143,13 +143,17 @@ class AuthRepository {
     }
 
     static async getUserById(id: string) {
-        return await prisma.user.findUnique({
+        return prisma.user.findUnique({
             where: { id },
         });
     }
 
+    static async categoryTags() {
+        return prisma.categoryTag.findMany();
+    }
+
     static async removeRefreshToken(id: string) {
-        return await prisma.user.update({
+        return prisma.user.update({
             where: { id },
             data: {
                 refreshTokenHash: null,

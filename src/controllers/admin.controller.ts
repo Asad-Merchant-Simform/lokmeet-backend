@@ -5,21 +5,21 @@ import type { OwnerStatus, VenueStatus } from "../generated/prisma/enums.js";
 
 export async function listOwners(req: Request, res: Response) {
     const owners = await AdminService.listOwners(
-        req.query.status as unknown as OwnerStatus,
+        req.query.status as unknown as OwnerStatus, // Query params are validated using zod schema
     );
     res.status(200).json(new ApiResponse("Featched owners", owners));
 }
 
 export async function listVenues(req: Request, res: Response) {
     const venues = await AdminService.listVenues(
-        req.query.status as unknown as VenueStatus,
+        req.query.status as unknown as VenueStatus, // Query params are validated using zod schema
     );
     res.status(200).json(new ApiResponse("Fetched Venues", venues));
 }
 
 export async function listVenueDetails(req: Request, res: Response) {
     const venue = await AdminService.listVenueDetails(
-        Number(req.query.id) as unknown as number,
+        Number(req.query.id) as unknown as number, // Query params are validated using zod schema
     );
     res.status(200).json(new ApiResponse("Fetched venue detail", venue));
 }
@@ -36,7 +36,7 @@ export async function changeVenueStatus(req: Request, res: Response) {
 
 export async function listOwnerDetails(req: Request, res: Response) {
     const ownerDetails = await AdminService.listOwnerDetails(
-        req.query.id as unknown as string,
+        req.query.id as unknown as string, // Query params are validated using zod schema
     );
     res.status(200).json(
         new ApiResponse("Fetched owner details", ownerDetails),
