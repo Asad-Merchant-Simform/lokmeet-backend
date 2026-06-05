@@ -8,7 +8,7 @@ cloudinary.config({
     api_secret: env.CLOUDINARY_API_SECRET,
 });
 
-export async function uploadImage(imagePath: string): Promise<string | null> {
+export async function uploadImage(imagePath: string): Promise<string> {
     try {
         const res = await cloudinary.uploader.upload(imagePath, {
             resource_type: "image",

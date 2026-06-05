@@ -1,59 +1,38 @@
-import { Router } from "express";
-import { validate } from "../middlewares/validate.middleware.js";
+import express from "express";
+import { ZodBodyValidator } from "../middlewares/validate.middleware.js";
 import {
-    changePasswordSchema,
-    emailVerificationSchema,
-    loginSchema,
-    resendOtpSchema,
-    userRegistrationSchema,
-} from "../schemas/user.schema.js";
+    registerOwnerSchema,
+    registerVenueSchema,
+} from "../schemas/owner.schema.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import {
-    changePassword,
-    login,
-    logout,
-    resendOtp,
-    sendPasswordResetLink,
-    userRegistration,
-    verifyOtp,
-} from "../controllers/auth.controller.js";
+    ownerRegistration,
+    venueRegistration,
+} from "../controllers/owner.controller.js";
 import { jwtMiddleware } from "../middlewares/jwt.middleware.js";
 import { Role } from "../generated/prisma/enums.js";
+import { upload } from "../utils/multer.js";
 
-const userRoute = Router();
+const userRoute = express.Router();
 
 userRoute.post(
-    "/register",
-    validate(userRegistrationSchema),
-    asyncHandler(userRegistration),
+    "/register-owner",
+    jwtMiddleware(Role.USER),
+    upload.fields([
+        { name: "panCard", maxCount: 1 },
+        { name: "gstCertificate", maxCount: 1 },
+        { name: "propertyProof", maxCount: 1 },
+    ]),
+    ZodBodyValidator(registerOwnerSchema),
+    asyncHandler(ownerRegistration),
 );
 
 userRoute.post(
-    "/verify-email",
-    validate(emailVerificationSchema),
-    asyncHandler(verifyOtp),
+    "/register-venue",
+    upload.fields([{ name: "propertyProof", maxCount: 1 }]),
+    jwtMiddleware(Role.USER),
+    ZodBodyValidator(registerVenueSchema),
+    asyncHandler(venueRegistration),
 );
-
-userRoute.post(
-    "/resend-otp",
-    validate(resendOtpSchema),
-    asyncHandler(resendOtp),
-);
-
-userRoute.post("/login", validate(loginSchema), asyncHandler(login));
-
-userRoute.post(
-    "/password-reset-link",
-    validate(resendOtpSchema),
-    asyncHandler(sendPasswordResetLink),
-);
-
-userRoute.post(
-    "/change-password",
-    validate(changePasswordSchema),
-    asyncHandler(changePassword),
-);
-
-userRoute.get("/logout", jwtMiddleware(Role.USER), asyncHandler(logout));
 
 export { userRoute };

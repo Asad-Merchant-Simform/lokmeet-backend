@@ -2,7 +2,7 @@ import { ZodError, ZodType } from "zod";
 import type { Request, Response, NextFunction } from "express";
 import { ApiError } from "../utils/ApiError.js";
 
-export const validate =
+export const ZodBodyValidator =
     (schema: ZodType) => (req: Request, res: Response, next: NextFunction) => {
         try {
             schema.parse(req.body);
@@ -10,11 +10,11 @@ export const validate =
         } catch (error) {
             if (error instanceof ZodError) {
                 return res
-                    .status(422)
+                    .status(400)
                     .json(
                         new ApiError(
                             "Invalid request body",
-                            422,
+                            400,
                             error.flatten().fieldErrors,
                         ),
                     );
@@ -23,22 +23,19 @@ export const validate =
         }
     };
 
-export const validateBodyFile =
+export const ZodQueryValidator =
     (schema: ZodType) => (req: Request, res: Response, next: NextFunction) => {
         try {
-            schema.parse({
-                body: req.body,
-                file: req.file,
-            });
+            schema.parse(req.query);
             next();
         } catch (error) {
             if (error instanceof ZodError) {
                 return res
-                    .status(422)
+                    .status(400)
                     .json(
                         new ApiError(
-                            "Invalid request body",
-                            422,
+                            "Invalid query params",
+                            400,
                             error.flatten().fieldErrors,
                         ),
                     );

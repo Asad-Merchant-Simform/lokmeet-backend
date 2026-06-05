@@ -174,6 +174,10 @@ class AuthService {
         await AuthRepository.updatePassword(payload.email, hashedPassword);
     }
 
+    static async categoryTags() {
+        return await AuthRepository.categoryTags();
+    }
+
     static async logout(id: string): Promise<void> {
         await AuthRepository.removeRefreshToken(id);
     }

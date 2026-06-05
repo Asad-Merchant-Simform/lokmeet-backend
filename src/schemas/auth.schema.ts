@@ -39,18 +39,6 @@ const changePasswordSchema = z
     })
     .strict();
 
-const fileSchema = z.object({
-    file: z.object({
-        mimetype: z.enum([
-            "image/png",
-            "image/jpeg",
-            "image/jpg",
-            "image/svg+xml",
-        ]),
-    }),
-    email: z.email(),
-});
-
 export type userRegistrationType = z.infer<typeof userRegistrationSchema>;
 export {
     userRegistrationSchema,
@@ -58,5 +46,4 @@ export {
     resendOtpSchema,
     loginSchema,
     changePasswordSchema,
-    fileSchema,
 };

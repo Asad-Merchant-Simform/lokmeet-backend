@@ -17,6 +17,43 @@ enum Role {
   ADMIN
 }
 
+enum OwnerStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum DocEnum {
+  PAN_CARD
+  GST_CERT
+}
+
+enum DocStatus {
+  UPLOADED
+  VERIFIED
+  REJECTED
+}
+
+enum VenueType {
+  PARTYPLOT
+  HALL
+  ROOFTOP
+  OTHER
+}
+
+enum VenueStatus {
+  PENDINGREVIEW
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum PropertyPaperType {
+  PROPERTY_TAXBILL
+  RENT_AGREEMENT
+}
+
 model User {
   id               String        @id @default(uuid())
   firstName        String
@@ -35,6 +72,7 @@ model User {
   reputation       Float         @default(0)
   createdAt        DateTime      @default(now()) @db.Timestamptz(3)
   updatedAt        DateTime      @updatedAt @db.Timestamptz(3)
+  owner            Owner?
 }
 
 model CategoryTag {
@@ -43,4 +81,53 @@ model CategoryTag {
   icon  String?
   color String?
   users User[]
+}
+
+model Owner {
+  id           Int         @id @default(autoincrement())
+  userId       String      @unique
+  user         User        @relation(fields: [userId], references: [id])
+  businessName String
+  status       OwnerStatus @default(PENDING)
+  panNumber    String      @unique
+  gstNumber    String      @unique
+  reviewedBy   String?
+  adminNotes   String?
+  submittedAt  DateTime    @default(now()) @db.Timestamptz(3)
+  reviewedAt   DateTime?   @db.Timestamptz(3)
+  updatedAt    DateTime    @updatedAt @db.Timestamptz(3)
+  ownerDocs    OwnerDoc[]
+  venues       Venue[]
+}
+
+model OwnerDoc {
+  id         Int       @id @default(autoincrement())
+  ownerId    String
+  owner      Owner     @relation(fields: [ownerId], references: [userId])
+  docType    DocEnum
+  docUrl     String
+  status     DocStatus @default(UPLOADED)
+  uploadedAt DateTime  @default(now()) @db.Timestamptz(3)
+}
+
+model Venue {
+  id               Int                                  @id @default(autoincrement())
+  ownerId          String
+  owner            Owner                                @relation(fields: [ownerId], references: [userId])
+  name             String
+  venueType        VenueType
+  propertyType     PropertyPaperType
+  propertyNumber   String                               @unique
+  propertyPaperUrl String
+  capacity         Int
+  address          String
+  city             String
+  state            String
+  zipCode          String
+  location         Unsupported("geometry(Point, 4326)")
+  status           VenueStatus                          @default(PENDINGREVIEW)
+  createdAt        DateTime                             @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime                             @updatedAt @db.Timestamptz(3)
+
+  @@index([location], name: "idx_locations_geom", type: Gist)
 }
