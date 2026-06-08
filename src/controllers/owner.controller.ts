@@ -48,3 +48,8 @@ export async function venueRegistration(req: Request, res: Response) {
     });
     res.status(201).json(new ApiResponse("Venue Registered"));
 }
+
+export async function getUserDetails(req: Request, res: Response) {
+    const user = await OwnerService.getUserDetails(req.user.id);
+    res.status(200).json(new ApiResponse("User details fetched", user));
+}

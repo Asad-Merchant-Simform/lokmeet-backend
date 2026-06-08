@@ -11,4 +11,18 @@ export class UserRepository {
             },
         });
     }
+
+    static async getUserDetail(id: string) {
+        return prisma.user.findUnique({
+            where: { id },
+            select: {
+                avatarUrl: true,
+                email: true,
+                firstName: true,
+                lastName: true,
+                isOwner: true,
+                phone: true,
+            },
+        });
+    }
 }

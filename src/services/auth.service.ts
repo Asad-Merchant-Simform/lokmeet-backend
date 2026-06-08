@@ -18,6 +18,7 @@ import {
     verifyJWTToken,
 } from "../utils/jwt.js";
 import { env } from "../config/env.js";
+import { Role } from "../generated/prisma/enums.js";
 
 class AuthService {
     static async registerUserAndSendOTP(data: ICreateUser): Promise<void> {
@@ -180,6 +181,34 @@ class AuthService {
 
     static async logout(id: string): Promise<void> {
         await AuthRepository.removeRefreshToken(id);
+    }
+
+    static async adminLogin(data: ILogin) {
+        const user = await AuthRepository.getUser(data.email);
+        if (!user) throw new ApiError("Invalid credentials", 400);
+        if (user.role !== Role.ADMIN)
+            throw new ApiError("Unauthorized to access", 403);
+        const isPasswordSame = await bcrypt.compare(
+            data.password,
+            user.password,
+        );
+        if (!isPasswordSame) throw new ApiError("Invalid credentials", 400);
+        const { accessToken, refreshToken } = generateRefreshAndAccessToken(
+            user.id,
+        );
+        return {
+            user: {
+                id: user.id,
+                email: user.email,
+                firstName: user.firstName,
+                lastName: user.lastName,
+                phone: user.phone,
+                role: user.role,
+                isVerified: user.isVerified,
+            },
+            accessToken,
+            refreshToken,
+        };
     }
 }
 

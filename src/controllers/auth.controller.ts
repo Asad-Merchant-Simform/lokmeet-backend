@@ -96,3 +96,13 @@ export async function logout(req: AuthRequest, res: Response) {
 
     res.status(200).json(new ApiResponse("Logout successful"));
 }
+
+export async function adminLogin(req: Request, res: Response) {
+    const user = await AuthService.adminLogin({
+        email: req.body.email,
+        password: req.body.password,
+    });
+    res.cookie("refreshToken", user.refreshToken);
+    res.cookie("accessToken", user.accessToken);
+    res.status(200).json(new ApiResponse("Logged in successfully.", user.user));
+}

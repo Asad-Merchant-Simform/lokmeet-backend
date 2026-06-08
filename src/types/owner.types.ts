@@ -62,3 +62,12 @@ export interface IFindUser {
     panNumber: string;
     propertyNumber: string;
 }
+
+export interface IUserDetails {
+    email: string;
+    firstName: string;
+    lastName: string;
+    phone: string;
+    avatarUrl: string | null;
+    isOwner: boolean;
+}

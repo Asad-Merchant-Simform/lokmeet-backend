@@ -4,8 +4,13 @@ import { uploadImage } from "../utils/cloudinary.js";
 import { OwnerRepository } from "../repository/owner.repository.js";
 import { VenueRepository } from "../repository/venue.repository.js";
 import { AuthRepository } from "../repository/auth.repository.js";
-import type { ICreateOwner, ICreateVenue } from "../types/owner.types.js";
+import type {
+    ICreateOwner,
+    ICreateVenue,
+    IUserDetails,
+} from "../types/owner.types.js";
 import { prisma } from "../config/db.js";
+import { UserRepository } from "../repository/user.repository.js";
 
 export class OwnerService {
     static async registerOwner(data: ICreateOwner): Promise<void> {
@@ -106,5 +111,11 @@ export class OwnerService {
             city: data.city,
             zipCode: data.zipCode,
         });
+    }
+
+    static async getUserDetails(id: string): Promise<IUserDetails> {
+        const user = await UserRepository.getUserDetail(id);
+        if (!user) throw new ApiError("No user found", 400);
+        return user;
     }
 }

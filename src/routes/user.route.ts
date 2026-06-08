@@ -6,6 +6,7 @@ import {
 } from "../schemas/owner.schema.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import {
+    getUserDetails,
     ownerRegistration,
     venueRegistration,
 } from "../controllers/owner.controller.js";
@@ -34,5 +35,7 @@ userRoute.post(
     ZodBodyValidator(registerVenueSchema),
     asyncHandler(venueRegistration),
 );
+
+userRoute.get("/me", jwtMiddleware(Role.USER), asyncHandler(getUserDetails));
 
 export { userRoute };
