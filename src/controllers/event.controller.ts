@@ -53,7 +53,7 @@ export async function updateEvent(req: Request, res: Response) {
 }
 
 // Delete mocks: nothing is stored, so there is no 404 or ownership check yet.
-export async function deleteEvent(req: Request, res: Response) {
+export async function deleteEventRecord(req: Request, res: Response) {
     const parsed = eventIdSchema.safeParse(req.params);
     if (!parsed.success) {
         throw new ApiError(

@@ -9,7 +9,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import {
     createEvent,
     updateEvent,
-    deleteEvent,
+    deleteEventRecord,
     deleteEvents,
 } from "../controllers/event.controller.js";
 
@@ -34,6 +34,6 @@ eventRoute.delete(
     asyncHandler(deleteEvents),
 );
 
-eventRoute.delete("/:id", asyncHandler(deleteEvent));
+eventRoute.delete("/:id", asyncHandler(deleteEventRecord));
 
 export { eventRoute };
