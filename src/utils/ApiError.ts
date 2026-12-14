@@ -7,6 +7,15 @@ class ApiError<T> extends Error {
         this.data = data ?? undefined;
         Error.captureStackTrace(this, this.constructor);
     }
+
+    // Error.message is non-enumerable, so without this res.json(apiError) drops it.
+    toJSON() {
+        return {
+            message: this.message,
+            statusCode: this.statusCode,
+            data: this.data,
+        };
+    }
 }
 
 export { ApiError };

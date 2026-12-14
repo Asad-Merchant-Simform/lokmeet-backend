@@ -24,7 +24,7 @@ app.use("/api/auth", authRoute);
 app.use("/api/user", userRoute);
 app.use("/api/admin", jwtMiddleware(Role.ADMIN), adminRoute);
 
-app.use("/api/event", eventRoute);
+app.use("/api/event", jwtMiddleware(Role.USER), eventRoute);
 
 app.use(errorHandler);
 
