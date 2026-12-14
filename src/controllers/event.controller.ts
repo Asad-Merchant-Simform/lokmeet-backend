@@ -5,8 +5,8 @@ import { ApiResponse } from "../utils/ApiResponse.js";
 export async function createEvent(req: Request, res: Response) {
     res.status(201).json(
         new ApiResponse("Event created (mock)", {
-            id: crypto.randomUUID(),
             ...req.body,
+            id: crypto.randomUUID(),
         }),
     );
 }
