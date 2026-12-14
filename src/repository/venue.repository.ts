@@ -1,7 +1,9 @@
 import { prisma } from "../config/db.js";
-import type {
-    PropertyPaperType,
-    VenueType,
+import {
+    OwnerStatus,
+    VenueStatus,
+    type PropertyPaperType,
+    type VenueType,
 } from "../generated/prisma/enums.js";
 
 interface ICreateVenue {
@@ -21,6 +23,18 @@ interface ICreateVenue {
 }
 
 export class VenueRepository {
+    static async findOwnedVenue(id: number, ownerId: string) {
+        return prisma.venue.findFirst({
+            where: {
+                id,
+                ownerId,
+                status: VenueStatus.ACTIVE,
+                owner: { status: OwnerStatus.APPROVED },
+            },
+            select: { id: true },
+        });
+    }
+
     static async createVenue(data: ICreateVenue) {
         return prisma.$executeRaw`
             INSERT INTO "Venue"("ownerId", name, "venueType", "propertyType", "propertyNumber", "propertyPaperUrl", capacity, location, address, city, "zipCode", state, "createdAt", "updatedAt")

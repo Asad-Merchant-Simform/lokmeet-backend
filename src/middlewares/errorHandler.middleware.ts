@@ -11,7 +11,11 @@ export const errorHandler = (
     if (error instanceof ApiError) {
         return res.status(error.statusCode).json({
             message: error.message,
-            data: env.NODE_ENV === "development" ? error.stack : undefined,
+            // Kept so clients that read statusCode from the old validation 400s still work.
+            statusCode: error.statusCode,
+            data:
+                error.data ??
+                (env.NODE_ENV === "development" ? error.stack : undefined),
         });
     } else {
         return res.status(500).json({

@@ -57,6 +57,10 @@ authRoute.post(
 
 authRoute.get("/category-tags", asyncHandler(categoryTags));
 
-authRoute.get("/logout", jwtMiddleware(Role.USER), asyncHandler(logout));
+authRoute.get(
+    "/logout",
+    jwtMiddleware([Role.USER, Role.ADMIN]),
+    asyncHandler(logout),
+);
 
 export { authRoute };
