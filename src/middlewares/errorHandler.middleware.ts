@@ -11,7 +11,9 @@ export const errorHandler = (
     if (error instanceof ApiError) {
         return res.status(error.statusCode).json({
             message: error.message,
-            data: env.NODE_ENV === "development" ? error.stack : undefined,
+            data:
+                error.data ??
+                (env.NODE_ENV === "development" ? error.stack : undefined),
         });
     } else {
         return res.status(500).json({

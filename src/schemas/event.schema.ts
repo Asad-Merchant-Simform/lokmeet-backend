@@ -16,9 +16,9 @@ const endAfterStart = (d: {
 
 const createEventSchema = z
     .object({
-        venueId: z.number(),
-        title: z.string().min(1),
-        description: z.string().optional(),
+        venueId: z.number().int().positive(),
+        title: z.string().min(1).max(150),
+        description: z.string().max(2000).optional(),
         startsAt: dateTime,
         endsAt: dateTime,
     })
@@ -37,7 +37,7 @@ const updateEventSchema = z
     .object({
         id: z.string(),
         title: z.string().min(1).optional(),
-        description: z.string().optional(),
+        description: z.string().max(2000).optional(),
         startsAt: dateTime.optional(),
         endsAt: dateTime.optional(),
     })

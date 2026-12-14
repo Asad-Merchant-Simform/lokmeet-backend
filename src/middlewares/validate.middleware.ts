@@ -9,15 +9,13 @@ export const ZodBodyValidator =
             next();
         } catch (error) {
             if (error instanceof ZodError) {
-                return res
-                    .status(400)
-                    .json(
-                        new ApiError(
-                            "Invalid request body",
-                            400,
-                            error.flatten().fieldErrors,
-                        ),
-                    );
+                return next(
+                    new ApiError(
+                        "Invalid request body",
+                        400,
+                        error.flatten().fieldErrors,
+                    ),
+                );
             }
             next(error);
         }
@@ -30,15 +28,13 @@ export const ZodQueryValidator =
             next();
         } catch (error) {
             if (error instanceof ZodError) {
-                return res
-                    .status(400)
-                    .json(
-                        new ApiError(
-                            "Invalid query params",
-                            400,
-                            error.flatten().fieldErrors,
-                        ),
-                    );
+                return next(
+                    new ApiError(
+                        "Invalid query params",
+                        400,
+                        error.flatten().fieldErrors,
+                    ),
+                );
             }
             next(error);
         }

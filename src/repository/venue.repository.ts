@@ -21,6 +21,13 @@ interface ICreateVenue {
 }
 
 export class VenueRepository {
+    static async findOwnedVenue(id: number, ownerId: string) {
+        return prisma.venue.findFirst({
+            where: { id, ownerId },
+            select: { id: true },
+        });
+    }
+
     static async createVenue(data: ICreateVenue) {
         return prisma.$executeRaw`
             INSERT INTO "Venue"("ownerId", name, "venueType", "propertyType", "propertyNumber", "propertyPaperUrl", capacity, location, address, city, "zipCode", state, "createdAt", "updatedAt")
