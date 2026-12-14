@@ -6,6 +6,7 @@ import { userRoute } from "./routes/user.route.js";
 import { adminRoute } from "./routes/admin.route.js";
 import { jwtMiddleware } from "./middlewares/jwt.middleware.js";
 import { Role } from "./generated/prisma/enums.js";
+import { eventRoute } from "./routes/event.route.js";
 import cors from "cors";
 
 const app = express();
@@ -22,6 +23,8 @@ app.use(cookieParser());
 app.use("/api/auth", authRoute);
 app.use("/api/user", userRoute);
 app.use("/api/admin", jwtMiddleware(Role.ADMIN), adminRoute);
+
+app.use("/api/event", eventRoute);
 
 app.use(errorHandler);
 
