@@ -5,7 +5,9 @@ rules:
       paths: ["**"]
       verdict: { claude: comments, seats: 1 }
       advisory: ["claude/code_review"]
-    - purpose: "A change to CLAUDE.md always takes one person's approval."
+    - purpose: "A change to CLAUDE.md always takes two reviewers other than the author."
       paths: ["**/CLAUDE.md"]
       nested: inherit
-      verdict: { claude: comments, seats: 1 }
+      verdict:
+          claude: comments
+          seats: [{ count: 2, from: [humans, "!pr/authors"] }]
