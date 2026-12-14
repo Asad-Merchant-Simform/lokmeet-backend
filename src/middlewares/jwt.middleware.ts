@@ -4,7 +4,9 @@ import { generateAccessToken, verifyToken } from "../utils/jwt.js";
 import { AuthRepository } from "../repository/auth.repository.js";
 import { Role } from "../generated/prisma/enums.js";
 export const jwtMiddleware =
-    (role: Role) => async (req: Request, res: Response, next: NextFunction) => {
+    (roles: Role | Role[]) =>
+    async (req: Request, res: Response, next: NextFunction) => {
+        const allowedRoles = Array.isArray(roles) ? roles : [roles];
         const accessToken = req.cookies.accessToken;
         const refreshToken = req.cookies.refreshToken;
         if (!accessToken) {
@@ -14,7 +16,7 @@ export const jwtMiddleware =
         try {
             const payload = verifyToken(accessToken, env.ACCESS_TOKEN_SECRET);
             const user = await AuthRepository.getUserById(payload.id);
-            if (user?.role !== role) {
+            if (!user || !allowedRoles.includes(user.role)) {
                 res.status(403).json({ message: "Unauthorised access." });
                 return;
             }
@@ -31,7 +33,7 @@ export const jwtMiddleware =
                     env.REFRESH_TOKEN_SECRET,
                 );
                 const user = await AuthRepository.getUserById(payload.id);
-                if (user?.role !== role) {
+                if (!user || !allowedRoles.includes(user.role)) {
                     res.status(403).json({ message: "Unauthorised access." });
                     return;
                 }
