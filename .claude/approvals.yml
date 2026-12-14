@@ -1,0 +1,11 @@
+version: 1
+mode: observe
+rules:
+    - purpose: "One person is enough for every change."
+      paths: ["**"]
+      verdict: { claude: comments, seats: 1 }
+      advisory: ["claude/code_review"]
+    - purpose: "A change to CLAUDE.md always takes one person's approval."
+      paths: ["**/CLAUDE.md"]
+      nested: inherit
+      verdict: { claude: comments, seats: 1 }
