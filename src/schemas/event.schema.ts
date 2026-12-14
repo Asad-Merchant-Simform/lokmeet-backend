@@ -16,7 +16,8 @@ const endAfterStart = (d: {
 
 const createEventSchema = z
     .object({
-        venueId: z.number().int().positive(),
+        // Venue.id is a 32-bit Postgres Int.
+        venueId: z.number().int().positive().max(2147483647),
         title: z.string().min(1).max(150),
         description: z.string().max(2000).optional(),
         startsAt: dateTime,
@@ -35,8 +36,8 @@ const createEventSchema = z
 // against, a lone date could otherwise break the end-after-start rule.
 const updateEventSchema = z
     .object({
-        id: z.string(),
-        title: z.string().min(1).optional(),
+        id: z.uuid(),
+        title: z.string().min(1).max(150).optional(),
         description: z.string().max(2000).optional(),
         startsAt: dateTime.optional(),
         endsAt: dateTime.optional(),
