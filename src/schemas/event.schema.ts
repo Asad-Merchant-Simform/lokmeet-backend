@@ -55,4 +55,15 @@ const updateEventSchema = z
         path: ["endsAt"],
     });
 
-export { createEventSchema, updateEventSchema };
+const eventIdSchema = z.object({ id: z.uuid() });
+
+const deleteEventsSchema = z.object({
+    ids: z.array(z.uuid()).min(1).max(100),
+});
+
+export {
+    createEventSchema,
+    updateEventSchema,
+    eventIdSchema,
+    deleteEventsSchema,
+};

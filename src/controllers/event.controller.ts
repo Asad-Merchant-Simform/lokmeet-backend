@@ -5,6 +5,8 @@ import { VenueRepository } from "../repository/venue.repository.js";
 import {
     createEventSchema,
     updateEventSchema,
+    eventIdSchema,
+    deleteEventsSchema,
 } from "../schemas/event.schema.js";
 
 // Mock handlers: nothing is persisted and the payload is echoed back.
@@ -48,4 +50,37 @@ export async function updateEvent(req: Request, res: Response) {
         );
     }
     res.status(200).json(new ApiResponse("Event updated (mock)", parsed.data));
+}
+
+// Delete mocks: nothing is stored, so there is no 404 or ownership check yet.
+export async function deleteEvent(req: Request, res: Response) {
+    const parsed = eventIdSchema.safeParse(req.params);
+    if (!parsed.success) {
+        throw new ApiError(
+            "Invalid event id",
+            400,
+            parsed.error.flatten().fieldErrors,
+        );
+    }
+    res.status(200).json(
+        new ApiResponse("Event deleted (mock)", { id: parsed.data.id }),
+    );
+}
+
+export async function deleteEvents(req: Request, res: Response) {
+    const parsed = deleteEventsSchema.safeParse(req.body);
+    if (!parsed.success) {
+        throw new ApiError(
+            "Invalid request body",
+            400,
+            parsed.error.flatten().fieldErrors,
+        );
+    }
+    const ids = [...new Set(parsed.data.ids)];
+    res.status(200).json(
+        new ApiResponse("Events deleted (mock)", {
+            ids,
+            count: ids.length,
+        }),
+    );
 }
