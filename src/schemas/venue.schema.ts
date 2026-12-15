@@ -1,15 +1,18 @@
 import { z } from "zod";
+import { PropertyPaperType, VenueType } from "../generated/prisma/enums.js";
+
+// Venue.id and Venue.capacity are 32-bit Postgres Ints.
+const INT32_MAX = 2147483647;
 
 const venueFields = {
     venueName: z.string().min(1).max(150),
     // Point order is longitude, latitude (see Venue.location).
     lat: z.number().min(-90).max(90),
     log: z.number().min(-180).max(180),
-    venueType: z.enum(["PARTYPLOT", "HALL", "ROOFTOP", "OTHER"]),
-    propertyPaperType: z.enum(["PROPERTY_TAXBILL", "RENT_AGREEMENT"]),
+    venueType: z.enum(VenueType),
+    propertyPaperType: z.enum(PropertyPaperType),
     propertyNumber: z.string().min(1).max(100),
-    // Venue.capacity is a 32-bit Postgres Int.
-    capacity: z.number().int().positive().max(2147483647),
+    capacity: z.number().int().positive().max(INT32_MAX),
     address: z.string().min(1).max(300),
     city: z.string().min(1).max(100),
     state: z.string().min(1).max(100),
@@ -22,7 +25,7 @@ const registerVenueMockSchema = z.object(venueFields);
 // to an unintended place.
 const updateVenueMockSchema = z
     .object({
-        id: z.number().int().positive().max(2147483647),
+        id: z.number().int().positive().max(INT32_MAX),
         venueName: venueFields.venueName.optional(),
         lat: venueFields.lat.optional(),
         log: venueFields.log.optional(),
@@ -40,4 +43,4 @@ const updateVenueMockSchema = z
         path: ["log"],
     });
 
-export { registerVenueMockSchema, updateVenueMockSchema };
+export { INT32_MAX, registerVenueMockSchema, updateVenueMockSchema };

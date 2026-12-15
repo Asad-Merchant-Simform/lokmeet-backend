@@ -1,7 +1,9 @@
 import type { Request, Response } from "express";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { ApiError } from "../utils/ApiError.js";
+import { VenueStatus } from "../generated/prisma/enums.js";
 import {
+    INT32_MAX,
     registerVenueMockSchema,
     updateVenueMockSchema,
 } from "../schemas/venue.schema.js";
@@ -22,8 +24,8 @@ export async function registerVenue(req: Request, res: Response) {
     res.status(201).json(
         new ApiResponse("Venue registered (mock)", {
             ...parsed.data,
-            id: Math.floor(Math.random() * 2147483647) + 1,
-            status: "PENDINGREVIEW",
+            id: Math.floor(Math.random() * INT32_MAX) + 1,
+            status: VenueStatus.PENDINGREVIEW,
         }),
     );
 }
