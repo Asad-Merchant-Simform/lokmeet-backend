@@ -41,9 +41,13 @@ const updateVenueMockSchema = registerVenueMockSchema
         },
     );
 
-// Route params are raw strings, so the id is coerced.
+// Route params are raw strings: accept digits only, then convert to a number.
 const venueIdParamsSchema = z.object({
-    id: z.coerce.number().int().positive().max(INT32_MAX),
+    id: z
+        .string()
+        .regex(/^\d+$/)
+        .transform(Number)
+        .pipe(z.number().int().positive().max(INT32_MAX)),
 });
 
 export {
