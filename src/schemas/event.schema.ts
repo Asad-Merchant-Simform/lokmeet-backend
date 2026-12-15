@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { INT32_MAX } from "./venue.schema.js";
 
 // Offsets (e.g. +05:30) are accepted, not just UTC "Z".
 const dateTime = z.iso.datetime({ offset: true });
@@ -17,7 +18,7 @@ const endAfterStart = (d: {
 const createEventSchema = z
     .object({
         // Venue.id is a 32-bit Postgres Int.
-        venueId: z.number().int().positive().max(2147483647),
+        venueId: z.number().int().positive().max(INT32_MAX),
         title: z.string().min(1).max(150),
         description: z.string().max(2000).optional(),
         startsAt: dateTime,
