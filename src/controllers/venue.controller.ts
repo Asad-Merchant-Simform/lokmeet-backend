@@ -6,6 +6,7 @@ import {
     INT32_MAX,
     registerVenueMockSchema,
     updateVenueMockSchema,
+    venueIdParamsSchema,
 } from "../schemas/venue.schema.js";
 
 // Mock handlers: nothing is persisted and the parsed payload is echoed back.
@@ -40,4 +41,20 @@ export async function updateVenue(req: Request, res: Response) {
         );
     }
     res.status(200).json(new ApiResponse("Venue updated (mock)", parsed.data));
+}
+
+// Mock handler: nothing is deleted. Like update, it cannot check that the venue
+// exists (404) or belongs to the caller until venues are read from the database.
+export async function deleteVenue(req: Request, res: Response) {
+    const parsed = venueIdParamsSchema.safeParse(req.params);
+    if (!parsed.success) {
+        throw new ApiError(
+            "Invalid venue id",
+            400,
+            parsed.error.flatten().fieldErrors,
+        );
+    }
+    res.status(200).json(
+        new ApiResponse("Venue deleted (mock)", { id: parsed.data.id }),
+    );
 }

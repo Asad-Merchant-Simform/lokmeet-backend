@@ -41,4 +41,14 @@ const updateVenueMockSchema = registerVenueMockSchema
         },
     );
 
-export { INT32_MAX, registerVenueMockSchema, updateVenueMockSchema };
+// Route params are raw strings, so the id is coerced.
+const venueIdParamsSchema = z.object({
+    id: z.coerce.number().int().positive().max(INT32_MAX),
+});
+
+export {
+    INT32_MAX,
+    registerVenueMockSchema,
+    updateVenueMockSchema,
+    venueIdParamsSchema,
+};
