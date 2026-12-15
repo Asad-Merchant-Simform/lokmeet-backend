@@ -26,6 +26,12 @@ const venueDetailsSchema = z.object({
     id: z.coerce.number(),
 });
 
+const userIdParamsSchema = z.object({ id: z.uuid() });
+
+const deleteUsersSchema = z.object({
+    ids: z.array(z.uuid()).min(1).max(50),
+});
+
 const docSchema = z.object({
     docs: z.array(
         z.object({
@@ -38,6 +44,8 @@ const docSchema = z.object({
 export type ownerStatusType = z.infer<typeof ownerStatusSchema>;
 
 export {
+    userIdParamsSchema,
+    deleteUsersSchema,
     changeOwnerStatusSchema,
     docSchema,
     ownerDetailsSchema,

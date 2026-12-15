@@ -6,6 +6,7 @@ import {
 import {
     changeOwnerStatusSchema,
     changeVenueStatusSchema,
+    deleteUsersSchema,
     docSchema,
     ownerDetailsSchema,
     ownerStatusSchema,
@@ -16,6 +17,8 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import {
     changeOwnerStatus,
     changeVenueStatus,
+    deleteUser,
+    deleteUsers,
     listOwnerDetails,
     listOwners,
     listVenueDetails,
@@ -65,6 +68,14 @@ adminRoute.post(
     "/update-doc",
     ZodBodyValidator(docSchema),
     asyncHandler(updateDocStatus),
+);
+
+adminRoute.delete("/user/:id", asyncHandler(deleteUser));
+
+adminRoute.post(
+    "/delete-users",
+    ZodBodyValidator(deleteUsersSchema),
+    asyncHandler(deleteUsers),
 );
 
 export { adminRoute };
