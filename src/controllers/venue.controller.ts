@@ -1,0 +1,41 @@
+import type { Request, Response } from "express";
+import { ApiResponse } from "../utils/ApiResponse.js";
+import { ApiError } from "../utils/ApiError.js";
+import {
+    registerVenueMockSchema,
+    updateVenueMockSchema,
+} from "../schemas/venue.schema.js";
+
+// Mock handlers: nothing is persisted and the parsed payload is echoed back.
+// ZodBodyValidator does not strip unknown keys, so the body is parsed again
+// here to echo only declared fields. Update cannot check that the venue exists
+// (404) or belongs to the caller until venues are read from the database.
+export async function registerVenue(req: Request, res: Response) {
+    const parsed = registerVenueMockSchema.safeParse(req.body);
+    if (!parsed.success) {
+        throw new ApiError(
+            "Invalid request body",
+            400,
+            parsed.error.flatten().fieldErrors,
+        );
+    }
+    res.status(201).json(
+        new ApiResponse("Venue registered (mock)", {
+            ...parsed.data,
+            id: Math.floor(Math.random() * 2147483647) + 1,
+            status: "PENDINGREVIEW",
+        }),
+    );
+}
+
+export async function updateVenue(req: Request, res: Response) {
+    const parsed = updateVenueMockSchema.safeParse(req.body);
+    if (!parsed.success) {
+        throw new ApiError(
+            "Invalid request body",
+            400,
+            parsed.error.flatten().fieldErrors,
+        );
+    }
+    res.status(200).json(new ApiResponse("Venue updated (mock)", parsed.data));
+}
