@@ -5,7 +5,11 @@ import {
     updateVenueMockSchema,
 } from "../schemas/venue.schema.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
-import { registerVenue, updateVenue } from "../controllers/venue.controller.js";
+import {
+    deleteVenue,
+    registerVenue,
+    updateVenue,
+} from "../controllers/venue.controller.js";
 
 const venueRoute = express.Router();
 
@@ -20,5 +24,7 @@ venueRoute.post(
     ZodBodyValidator(updateVenueMockSchema),
     asyncHandler(updateVenue),
 );
+
+venueRoute.delete("/:id", asyncHandler(deleteVenue));
 
 export { venueRoute };

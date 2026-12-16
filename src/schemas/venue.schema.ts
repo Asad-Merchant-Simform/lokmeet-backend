@@ -41,4 +41,18 @@ const updateVenueMockSchema = registerVenueMockSchema
         },
     );
 
-export { INT32_MAX, registerVenueMockSchema, updateVenueMockSchema };
+// Route params are raw strings: accept digits only, then convert to a number.
+const venueIdParamsSchema = z.object({
+    id: z
+        .string()
+        .regex(/^\d+$/)
+        .transform(Number)
+        .pipe(z.number().int().positive().max(INT32_MAX)),
+});
+
+export {
+    INT32_MAX,
+    registerVenueMockSchema,
+    updateVenueMockSchema,
+    venueIdParamsSchema,
+};
