@@ -9,6 +9,7 @@ import {
     ownerRegistration,
     venueRegistration,
 } from "../controllers/owner.controller.js";
+import { deleteAvatar, uploadAvatar } from "../controllers/user.controller.js";
 import { jwtMiddleware } from "../middlewares/jwt.middleware.js";
 import { Role } from "../generated/prisma/enums.js";
 import { upload } from "../utils/multer.js";
@@ -33,6 +34,21 @@ userRoute.post(
     jwtMiddleware(Role.USER),
     ZodBodyValidator(registerVenueSchema),
     asyncHandler(venueRegistration),
+);
+
+// Mock, for demo purposes only. Auth runs before multer so that unauthenticated
+// requests never write to tmp/.
+userRoute.post(
+    "/avatar",
+    jwtMiddleware(Role.USER),
+    upload.single("avatar"),
+    asyncHandler(uploadAvatar),
+);
+
+userRoute.delete(
+    "/avatar",
+    jwtMiddleware(Role.USER),
+    asyncHandler(deleteAvatar),
 );
 
 export { userRoute };

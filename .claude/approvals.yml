@@ -1,5 +1,5 @@
 version: 1
-mode: observe
+mode: enforce
 rules:
     - purpose: "One person is enough for every change."
       paths: ["**"]
