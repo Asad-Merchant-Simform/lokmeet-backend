@@ -29,3 +29,5 @@ Express 5 + TypeScript (ESM, `"type": "module"`) + Prisma 7 on PostgreSQL. Local
 ## Conventions
 
 Prettier with 4-space indent, double quotes, trailing commas. Strict TS including `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`. Validation errors go through `next(new ApiError(...))` so `errorHandler` is the single error serializer (`{message, data}`).
+
+### This is just a simple change in claude.md
